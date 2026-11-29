@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://0s387ldpm3gg" path="res://scripts/TargetArea.cs" id="1_b5efy"]
 
 [sub_resource type="Shader" id="Shader_dfrr3"]
+resource_local_to_scene = true
 code = "shader_type canvas_item;
 render_mode unshaded;
 

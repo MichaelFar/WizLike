@@ -89,32 +89,51 @@ theme_override_font_sizes/font_size = 64
 text = "Cancel"
 
 [node name="ConfirmButton" type="Button" parent="PlayArea" unique_id=1710663431]
-offset_left = 1229.0
-offset_top = -241.0
-offset_right = 1710.0
-offset_bottom = -141.0
+offset_left = -226.0
+offset_top = -365.0
+offset_right = 278.0
+offset_bottom = -265.0
 focus_mode = 0
 theme_override_font_sizes/font_size = 64
 text = "Confirm Targets"
 
-[node name="TargetChoiceManager" type="Node2D" parent="." unique_id=262954001 node_paths=PackedStringArray("allTargets")]
+[node name="TargetChoiceManager" type="Node2D" parent="." unique_id=262954001]
 script = ExtResource("6_wqdih")
 eligibleEnemyTargetColor = Color(1, 0.14509805, 0, 1)
 eligibleAllyTargetColor = Color(0, 0.8980392, 0, 1)
 selectedTargetColor = Color(0.9098039, 0.7647059, 0, 1)
-allTargets = [NodePath("TargetArea"), NodePath("TargetArea2"), NodePath("TargetArea3"), NodePath("TargetArea4")]
 
 [node name="TargetArea" parent="TargetChoiceManager" unique_id=777550672 instance=ExtResource("7_rl0fq")]
 position = Vector2(966, 300)
+isEnemy = false
+isFriendly = true
 
 [node name="TargetArea2" parent="TargetChoiceManager" unique_id=1314752656 instance=ExtResource("7_rl0fq")]
 position = Vector2(673, 300)
+isEnemy = false
+isFriendly = true
 
 [node name="TargetArea3" parent="TargetChoiceManager" unique_id=1016691264 instance=ExtResource("7_rl0fq")]
 position = Vector2(1255, 300)
+isEnemy = false
+isFriendly = true
 
 [node name="TargetArea4" parent="TargetChoiceManager" unique_id=2037752369 instance=ExtResource("7_rl0fq")]
 position = Vector2(1527, 300)
+isEnemy = false
+isFriendly = true
+
+[node name="TargetArea5" parent="TargetChoiceManager" unique_id=1942398292 instance=ExtResource("7_rl0fq")]
+position = Vector2(966, 101)
+
+[node name="TargetArea6" parent="TargetChoiceManager" unique_id=651242302 instance=ExtResource("7_rl0fq")]
+position = Vector2(673, 101)
+
+[node name="TargetArea7" parent="TargetChoiceManager" unique_id=370770600 instance=ExtResource("7_rl0fq")]
+position = Vector2(1255, 101)
+
+[node name="TargetArea8" parent="TargetChoiceManager" unique_id=316040279 instance=ExtResource("7_rl0fq")]
+position = Vector2(1527, 101)
 
 [node name="GlobalGameManager" type="Node" parent="." unique_id=722433341]
 script = ExtResource("5_m8xpy")

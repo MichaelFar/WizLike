@@ -7,6 +7,8 @@ public partial class CardData : Resource
     [Export]public int numTargets = 1;
     [Export]public bool targetEnemy = true;
     [Export]public bool targetFriendly = true;
+    [Export]public int numPossibleEnemyTargets = 1;
+    [Export]public int numPossibleFriendlyTargets = 0;
     [Flags]
     public enum SpellElements
     {

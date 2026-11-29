@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 
 public partial class TargetChoiceManager : Node2D
 {
@@ -7,22 +8,56 @@ public partial class TargetChoiceManager : Node2D
 	[Export] public Color eligibleEnemyTargetColor;
 	[Export] public Color eligibleAllyTargetColor;
 	[Export] public Color selectedTargetColor;
-	[Export] public TargetArea[] allTargets;
+	public List<TargetArea> allTargets = new List<TargetArea>();
+
+	public List<TargetArea> friendlyTargets = new List<TargetArea>();
+	public List<TargetArea> enemyTargets = new List<TargetArea>();
+
+	private EffectHandler currentEffectHandler;
 	
 	public override void _Ready()
 	{
+		
+		foreach(Node i in GetChildren())
+		{
+			TargetArea this_area = i as TargetArea;
+			if(this_area != null)
+			{
+				allTargets.Add(this_area);
+			}
+		}
 		SetAppropriateHighlightColor();
+		foreach(TargetArea i in allTargets)
+		{
+			
+			
+			i.TargetSelected += () => CheckForTargetLimit();
+			
+		}
 	}
 
 	public void SetAppropriateHighlightColor()
 	{
+		friendlyTargets = new List<TargetArea>();
+		enemyTargets = new List<TargetArea>();
 		foreach(TargetArea i in allTargets)
 		{
-			if(true)//Replace with check for enemy and allies, placeholder body for now
+			if(i.isEnemy)//Replace with check for enemy and allies, placeholder body for now
 			{
+				GD.Print("Enemy found");
 				i.SetHighlightColor(eligibleEnemyTargetColor);
 				i.defaultColor = eligibleEnemyTargetColor;
 				i.selectedColor = selectedTargetColor;
+				enemyTargets.Add(i);
+
+			}
+			else if(i.isFriendly)
+			{
+				GD.Print("Friendly found");
+				i.SetHighlightColor(eligibleAllyTargetColor);
+				i.defaultColor = eligibleAllyTargetColor;
+				i.selectedColor = selectedTargetColor;
+				friendlyTargets.Add(i);
 			}
 			
 		}
@@ -33,27 +68,93 @@ public partial class TargetChoiceManager : Node2D
 	}
 	public void HighlightAvailableTargets(DraggableRigidBody source_card)
 	{
-		
-		foreach(TargetArea i in allTargets)
+		if(source_card != null)
 		{
-			if(true) //Replace with check for if a target can be chosen per the rules of the card
+			currentEffectHandler = source_card.cardEffectHandler;
+		}
+
+		if(currentEffectHandler != null)
+		{
+			foreach(TargetArea i in allTargets)
 			{
-				
-				i.HighlightTarget();
-				i.SetCurrentCard(source_card);
-				i.canBeTargeted = true;
+				if(currentEffectHandler.cardData.numPossibleEnemyTargets > 0 && i.isEnemy) //Replace with check for if a target can be chosen per the rules of the card
+				{
+					i.HighlightTarget();
+					i.SetCurrentCard(source_card);
+					i.canBeTargeted = true;
+				}
+				else if(currentEffectHandler.cardData.numPossibleFriendlyTargets > 0 && i.isFriendly)
+				{
+					i.HighlightTarget();
+					i.SetCurrentCard(source_card);
+					i.canBeTargeted = true;
+				}
+					
 			}
-				
 		}
 	}
 	public void UnhighlightAvailableTargets()
 	{
 		GD.Print("Highlighting targets");
+		currentEffectHandler = null;
 		foreach(TargetArea i in allTargets)
 		{
 			i.UnhighlightTarget();
 			i.SetCurrentCard(null);
 			i.canBeTargeted = false;
 		}
+	}
+	
+	public void CheckForTargetLimit()
+	{
+		int num_friendly_selected_targets = 0;
+		foreach(TargetArea i in friendlyTargets)
+		{
+			if(i.isSelected)
+			{
+				num_friendly_selected_targets += 1;
+			}
+			
+		}
+		if(num_friendly_selected_targets >= currentEffectHandler.cardData.numPossibleFriendlyTargets)
+		{
+			foreach(TargetArea i in friendlyTargets)
+			{
+				if(!i.isSelected)
+				{
+					
+					i.SetCurrentCard(null, false);
+					i.UnhighlightTarget();
+				}
+				
+			}
+		}
+
+
+		int num_enemy_selected_targets = 0;
+		foreach(TargetArea i in enemyTargets)
+		{
+			if(i.isSelected)
+			{
+				num_enemy_selected_targets += 1;
+			}
+			
+		}
+		if(num_enemy_selected_targets >= currentEffectHandler.cardData.numPossibleEnemyTargets)
+		{
+			foreach(TargetArea i in enemyTargets)
+			{
+				if(!i.isSelected)
+				{
+					
+					i.SetCurrentCard(null, false);
+					i.UnhighlightTarget();
+					
+				}
+				
+			}
+		}
+
+		
 	}
 }

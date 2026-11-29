@@ -9,6 +9,11 @@ public partial class TargetArea : Area2D
 	public Color defaultColor;
 	private EffectHandler currentCardEffect;
 	public bool canBeTargeted = false;
+	[Signal]
+	public delegate void TargetSelectedEventHandler();
+	public bool isSelected = false;
+	[Export]public bool isEnemy = true;
+	[Export]public bool isFriendly = false;
 	public override void _Ready()
 	{
 	}
@@ -41,7 +46,7 @@ public partial class TargetArea : Area2D
 		if(highlight_shader != null)
 		{
 			highlight_shader.SetShaderParameter("outline_width", 0.0f);
-
+			GD.Print("highlight shader is not null");
 		}
 	}
 	public void HandleClick(Node viewport, InputEvent this_event, int shape_idx)
@@ -53,19 +58,24 @@ public partial class TargetArea : Area2D
 				if(currentCardEffect !=null)
 				{
 					currentCardEffect.ToggleTargetInCurrentList(this);
+					EmitSignal(SignalName.TargetSelected);
 					if(currentCardEffect.TargetInList(this))
 					{
+						GD.Print("Selecting target");
+						isSelected = true;
 						SetHighlightColor(selectedColor);	
 					}
 					else
 					{
+						GD.Print("Unselecting target");
+						isSelected = false;
 						SetHighlightColor(defaultColor);
 					}
 				}
 			}
 		}
 	}
-	public void SetCurrentCard(DraggableRigidBody this_card)
+	public void SetCurrentCard(DraggableRigidBody this_card, bool make_untargetable = true)
 	{
 		if(this_card == null)
 		{
@@ -74,16 +84,29 @@ public partial class TargetArea : Area2D
 				if(currentCardEffect.TargetInList(this))
 				{
 					currentCardEffect.ToggleTargetInCurrentList(this);
-				}
-					
-
+				}		
 			}
+
+			
+			if(make_untargetable)
+			{
+				currentCardEffect = null;
+				canBeTargeted = false;
+				SetHighlightColor(defaultColor);
 				
-			canBeTargeted = false;
-			currentCardEffect = null;
-			SetHighlightColor(defaultColor);
+			}
+			else
+			{
+				UnhighlightTarget();
+			}
+
+			
+			
+			isSelected = false;
 			return;
 		}
+		
+		
 		currentCardEffect = this_card.cardEffectHandler;
 	}
 
