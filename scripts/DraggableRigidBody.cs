@@ -12,6 +12,7 @@ public partial class DraggableRigidBody : RigidBody2D
 	[Export]public Area2D areaToFollow;
 	[Export]public Marker2D topPoint;
 	[Export]public BaseCardControlScene myCardScene;
+	[Export]public EffectHandler cardEffectHandler;
 	public override void _Ready()
 	{
 		

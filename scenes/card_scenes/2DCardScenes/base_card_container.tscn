@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://3r5acksoviqn"]
+
+[ext_resource type="Script" uid="uid://cdpel7rx1ifij" path="res://scripts/CardContainer.cs" id="1_8t0iy"]
+[ext_resource type="PackedScene" uid="uid://deylm8hbajsuf" path="res://scenes/card_scenes/2DCardScenes/base_rigid_body_card.tscn" id="2_bbuo6"]
+[ext_resource type="Script" uid="uid://dfjy3belxdsvs" path="res://scripts/DraggableArea.cs" id="3_10tur"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bbuo6"]
+size = Vector2(201, 289)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_al6tu"]
+size = Vector2(2000, 2000)
+
+[node name="CardContainer" type="PathFollow2D" unique_id=218215492 node_paths=PackedStringArray("dragArea", "topPoint")]
+rotates = false
+script = ExtResource("1_8t0iy")
+dragArea = NodePath("DragArea")
+rbCardScene = ExtResource("2_bbuo6")
+topPoint = NodePath("DragArea/TopPoint")
+
+[node name="DragArea" type="Area2D" parent="." unique_id=981078085 node_paths=PackedStringArray("activeDragShape", "selectShape")]
+script = ExtResource("3_10tur")
+activeDragShape = NodePath("ActiveDragShape")
+selectShape = NodePath("SelectShape")
+
+[node name="SelectShape" type="CollisionShape2D" parent="DragArea" unique_id=942716356]
+position = Vector2(0.50001526, 0.50001526)
+shape = SubResource("RectangleShape2D_bbuo6")
+
+[node name="ActiveDragShape" type="CollisionShape2D" parent="DragArea" unique_id=987675891]
+position = Vector2(0.5000305, 1.0000153)
+shape = SubResource("RectangleShape2D_al6tu")
+
+[node name="TopPoint" type="Marker2D" parent="DragArea" unique_id=48515347]
+position = Vector2(0, -143)
+
+[connection signal="input_event" from="DragArea" to="DragArea" method="HandleDrag"]
+[connection signal="mouse_entered" from="DragArea" to="DragArea" method="OnMouseEnter"]
+[connection signal="mouse_exited" from="DragArea" to="DragArea" method="OnMouseExit"]

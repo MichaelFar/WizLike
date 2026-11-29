@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://bl3sanqrj2jnd"]
 
-[ext_resource type="PackedScene" uid="uid://dtq3h7p653vwh" path="res://scenes/card_scenes/base_card_control_scene.tscn" id="1_3xv8j"]
+[ext_resource type="PackedScene" uid="uid://dtq3h7p653vwh" path="res://scenes/card_scenes/2DCardScenes/base_card_control_scene.tscn" id="1_3xv8j"]
 [ext_resource type="Script" uid="uid://c5qp7oky2cnts" path="res://scenes/3D_Card_Scenes/Base3dCard.cs" id="1_xoswk"]
-[ext_resource type="PackedScene" uid="uid://bhvmu7bv3gv21" path="res://scenes/card_scenes/RigidBodyCard.tscn" id="2_5sphc"]
+[ext_resource type="PackedScene" path="res://scenes/card_scenes/RigidBodyCard.tscn" id="2_5sphc"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_al6tu"]
 size = Vector3(1.9993896, 2.7521973, 0.001)

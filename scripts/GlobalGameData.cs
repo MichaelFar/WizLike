@@ -1,6 +1,7 @@
 using Godot;
 using System;
 
+
 public partial class GlobalGameData : Node
 {
     public static GlobalGameData Instance { get; private set; }

@@ -1,6 +1,6 @@
 using Godot;
 using System;
-
+using GameStateData;
 public partial class PlayArea : Area2D
 {
 	// Called when the node enters the scene tree for the first time.
@@ -8,22 +8,33 @@ public partial class PlayArea : Area2D
 	private DraggableRigidBody currentCard;
 	[Export]
 	private Button cancelButton;
+	[Export]
+	private Button confirmButton;
 	[Signal]
 	public delegate void PotentialCardInAreaEventHandler(DraggableRigidBody card);
+	[Signal]
+	public delegate void CardChoosingTargetsEventHandler(DraggableRigidBody card);
+	[Signal]
+	public delegate void CardLeftZoneEventHandler();
 	private bool cardEligibleToPlay = false;
 	
 	private bool cardInArea = false;
+
+	
 	public override void _Ready()
 	{
+		confirmButton.Hide();
 		cancelButton.Hide();
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
 	public override void _Process(double delta)
 	{
-		if(Input.IsActionJustReleased("LeftClick") && cardInArea)
+		if(Input.IsActionJustReleased("LeftClick") && cardInArea && cardEligibleToPlay)
 		{
 			PutCardInZone();
+			GlobalGameManager.Instance.currentTurnState = TurnState.TargetChoosing;
+			EmitSignal(SignalName.CardChoosingTargets, currentCard);
 		}
 	}
 	public void CheckCardForPlayable(Node2D node)
@@ -33,7 +44,12 @@ public partial class PlayArea : Area2D
 		{
 			currentCard = potential_card;
 			cardInArea = true;
-			
+			cardEligibleToPlay = currentCard.cardEffectHandler.CanCast();
+			if(cardEligibleToPlay)
+			{
+				
+			}
+				
 		}
 	}
 	private void PutCardInZone()
@@ -50,15 +66,21 @@ public partial class PlayArea : Area2D
 	}
 	public void ResetArea()
 	{
+		
+		//currentCard.cardEffectHandler.RemoveAllTargetsFromList();
 		currentCard = null;
+		cardEligibleToPlay = false;
+
 		cancelButton.Hide();
 	}
 	public void CheckCardExit(Node2D node)
 	{
 		if(node as DraggableRigidBody != null)
 		{
+			//
 			currentCard = null;
 			cardInArea = false;
+			EmitSignal(SignalName.CardLeftZone);	
 		}
 	}
 	

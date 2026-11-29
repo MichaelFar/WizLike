@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://deylm8hbajsuf"]
+
+[ext_resource type="Script" uid="uid://dnxg055mio3dm" path="res://scripts/DraggableRigidBody.cs" id="1_cqbit"]
+[ext_resource type="PackedScene" uid="uid://dtq3h7p653vwh" path="res://scenes/card_scenes/2DCardScenes/base_card_control_scene.tscn" id="2_fqxn3"]
+[ext_resource type="Script" uid="uid://cuntvmrb3jgy8" path="res://scripts/EffectHandler.cs" id="3_tr60c"]
+[ext_resource type="Script" uid="uid://c8epqqn26krk5" path="res://card_resources/CardData.cs" id="4_fqxn3"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_d7p3h"]
+friction = 0.0
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_8t0iy"]
+viewport_path = NodePath("Sprite2D/SubViewport")
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_8t0iy"]
+radius = 94.49997
+height = 303.99997
+
+[sub_resource type="Resource" id="Resource_fqxn3"]
+script = ExtResource("4_fqxn3")
+metadata/_custom_type_script = "uid://c8epqqn26krk5"
+
+[node name="RigidBodyCard" type="RigidBody2D" unique_id=311006458 node_paths=PackedStringArray("myCardScene", "cardEffectHandler")]
+input_pickable = true
+physics_material_override = SubResource("PhysicsMaterial_d7p3h")
+gravity_scale = 0.0
+linear_damp = 30.0
+angular_damp_mode = 1
+script = ExtResource("1_cqbit")
+myCardScene = NodePath("Sprite2D/SubViewport/BaseCardScene")
+cardEffectHandler = NodePath("EffectHandler")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1489553622]
+texture_filter = 1
+scale = Vector2(7, 7)
+texture = SubResource("ViewportTexture_8t0iy")
+
+[node name="SubViewport" type="SubViewport" parent="Sprite2D" unique_id=2021823075]
+transparent_bg = true
+size = Vector2i(40, 60)
+
+[node name="BaseCardScene" parent="Sprite2D/SubViewport" unique_id=1004032580 instance=ExtResource("2_fqxn3")]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1997665392]
+position = Vector2(0.5000305, 1.0000153)
+shape = SubResource("CapsuleShape2D_8t0iy")
+
+[node name="EffectHandler" type="Node2D" parent="." unique_id=1508183096]
+script = ExtResource("3_tr60c")
+cardData = SubResource("Resource_fqxn3")

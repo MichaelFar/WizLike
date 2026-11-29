@@ -17,6 +17,8 @@ public partial class HandManager : Node2D
 	List<int> cardIndexList = new List<int>();
 	List<int> discardedCardIndexList = new List<int>();
 	[Export]Path2D handCurve;
+	[Signal]
+	public delegate void TurnEndedEventHandler();
 	
 	public override void _Ready()
 	{
@@ -84,6 +86,15 @@ public partial class HandManager : Node2D
 			
 		}
 		ReadjustCardPositions();
+	}
+	public void EndTurn()
+	{
+		Hide();
+		EmitSignal(SignalName.TurnEnded);
+	}
+	public void BeginNewTurn()
+	{
+		DrawMultipleCards(maxCards - cardInstances.Count);
 	}
 	public void ReadjustCardPositions()
 	{

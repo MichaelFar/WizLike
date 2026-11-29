@@ -4,7 +4,7 @@ using System;
 public partial class BaseCardControlScene : Control
 {
 	// Called when the node enters the scene tree for the first time.
-	[Export]private int castCost = 1;
+	[Export] public Label costLabel;
 	public override void _Ready()
 	{
 	}
@@ -13,9 +13,6 @@ public partial class BaseCardControlScene : Control
 	public override void _Process(double delta)
 	{
 	}
-	public int GetCastCost()
-	{
-		return castCost;
-	}
+	
 	
 }

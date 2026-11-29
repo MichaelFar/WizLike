@@ -1,39 +1,15 @@
-[gd_scene format=3 uid="uid://dtq3h7p653vwh"]
+[gd_scene format=3 uid="uid://x07sdiaq4hx1"]
 
-[ext_resource type="Script" uid="uid://1c5vpqct3b0t" path="res://scripts/BaseCardControlScene.cs" id="1_dupr1"]
-[ext_resource type="Texture2D" uid="uid://wy41508u2db5" path="res://sprites/GhostIdle.png" id="1_k5m4p"]
+[ext_resource type="Script" uid="uid://1c5vpqct3b0t" path="res://scripts/BaseCardControlScene.cs" id="1_llch7"]
+[ext_resource type="Texture2D" uid="uid://dl61ysnfxmocb" path="res://sprites/fire-skull-no-fire.png" id="2_a6yp0"]
 
 [sub_resource type="Animation" id="Animation_ltral"]
 length = 0.001
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("PanelContainer/SubViewportContainer/SubViewport/GhostIdle:frame")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [0]
-}
 
 [sub_resource type="Animation" id="Animation_3h5ta"]
 resource_name = "ghost_idle"
 length = 1.6
 loop_mode = 1
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("PanelContainer/SubViewportContainer/SubViewport/GhostIdle:frame")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.26666668, 0.53333336, 0.8, 1.0666667, 1.3333334),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
-"update": 1,
-"values": [0, 1, 2, 3, 4, 5]
-}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_ltral"]
 _data = {
@@ -42,18 +18,18 @@ _data = {
 }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k5m4p"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(0.101960786, 0.101960786, 0.101960786, 1)
+bg_color = Color(0.36078432, 0.12941177, 0.43529412, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.5176471, 0.34509805, 0.8, 1)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
-corner_detail = 5
 
-[node name="BaseCardScene" type="Control" unique_id=1004032580]
+[node name="Alt1BaseCardScene" type="Control" unique_id=1004032580 node_paths=PackedStringArray("costLabel")]
 propagate_maximum_size = true
 clip_contents = true
 layout_mode = 3
@@ -61,7 +37,8 @@ anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 60.0
 offset_transform_enabled = true
-script = ExtResource("1_dupr1")
+script = ExtResource("1_llch7")
+costLabel = NodePath("Cost Label")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1035762014]
 libraries/ = SubResource("AnimationLibrary_ltral")
@@ -85,15 +62,14 @@ stretch = true
 [node name="SubViewport" type="SubViewport" parent="PanelContainer/SubViewportContainer" unique_id=1831766037]
 transparent_bg = true
 handle_input_locally = false
-size = Vector2i(40, 60)
+size = Vector2i(36, 56)
 size_2d_override_stretch = true
 render_target_update_mode = 4
 
-[node name="GhostIdle" type="Sprite2D" parent="PanelContainer/SubViewportContainer/SubViewport" unique_id=1388319032]
-texture_filter = 1
+[node name="FireSkullNoFire" type="Sprite2D" parent="PanelContainer/SubViewportContainer/SubViewport" unique_id=360283973]
 position = Vector2(20, 22)
-texture = ExtResource("1_k5m4p")
-hframes = 6
+texture = ExtResource("2_a6yp0")
+hframes = 4
 
 [node name="BoxContainer" type="BoxContainer" parent="." unique_id=1279230953]
 layout_mode = 0
@@ -103,8 +79,12 @@ vertical = true
 
 [node name="Cost Label" type="Label" parent="." unique_id=1656534116]
 layout_mode = 1
-offset_top = -2.0
-offset_right = 10.0
-offset_bottom = 21.0
+offset_left = 3.0
+offset_top = -1.0
+offset_right = 13.0
+offset_bottom = 22.0
 size_flags_vertical = 0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 1
 text = "1"
