@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://3r5acksoviqn" path="res://scenes/card_scenes/2DCardScenes/base_card_container.tscn" id="5_ku8ha"]
 [ext_resource type="Script" uid="uid://dauqbj1g1pmsy" path="res://scripts/GlobalGameManager.cs" id="5_m8xpy"]
 [ext_resource type="Script" uid="uid://cvms4lo0g2igs" path="res://scripts/PlayArea.cs" id="5_q8rj6"]
+[ext_resource type="Script" uid="uid://c5fbai57fqcyk" path="res://scripts/HandHoverArea.cs" id="5_wqdih"]
 [ext_resource type="Script" uid="uid://b4fbaninpogbr" path="res://scripts/TargetChoiceManager.cs" id="6_wqdih"]
 [ext_resource type="PackedScene" uid="uid://bdt86xwq6xdkm" path="res://scenes/PlaySpaceScenes/target_area.tscn" id="7_rl0fq"]
 
@@ -33,6 +34,9 @@ _data = {
 }
 point_count = 2
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_al6tu"]
+size = Vector2(1922, 428.5)
+
 [node name="Node3D" type="Node3D" unique_id=709772302]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=495519192]
@@ -55,10 +59,26 @@ script = ExtResource("4_d7p3h")
 deck = Array[PackedScene]([ExtResource("5_ku8ha"), ExtResource("5_ku8ha"), ExtResource("5_ku8ha"), ExtResource("5_ku8ha"), ExtResource("5_ku8ha"), ExtResource("5_ku8ha"), ExtResource("5_ku8ha"), ExtResource("5_ku8ha"), ExtResource("5_ku8ha"), ExtResource("5_ku8ha"), ExtResource("5_ku8ha"), ExtResource("5_ku8ha"), ExtResource("5_ku8ha"), ExtResource("5_ku8ha"), ExtResource("5_ku8ha"), ExtResource("5_ku8ha"), ExtResource("5_ku8ha"), ExtResource("5_ku8ha"), ExtResource("5_ku8ha"), ExtResource("5_ku8ha"), ExtResource("4_q8rj6"), ExtResource("4_q8rj6"), ExtResource("4_q8rj6"), ExtResource("4_q8rj6"), ExtResource("4_q8rj6"), ExtResource("4_q8rj6"), ExtResource("4_q8rj6")])
 handCurve = NodePath("Path2D")
 
+[node name="HandOriginObject" type="Marker2D" parent="HandManager" unique_id=1186797646]
+position = Vector2(2, -175)
+
 [node name="Path2D" type="Path2D" parent="HandManager" unique_id=725004455]
 position = Vector2(2, -175)
 scale = Vector2(1, 1.2618506)
 curve = SubResource("Curve2D_2kxp8")
+
+[node name="HandHoverObject" type="Marker2D" parent="HandManager" unique_id=824245068]
+position = Vector2(2, -2)
+
+[node name="HandHoverArea" type="Area2D" parent="HandManager" unique_id=601340419 node_paths=PackedStringArray("handPath", "originMarker", "hoverMarker")]
+script = ExtResource("5_wqdih")
+handPath = NodePath("../Path2D")
+originMarker = NodePath("../HandOriginObject")
+hoverMarker = NodePath("../HandHoverObject")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HandManager/HandHoverArea" unique_id=316306321]
+position = Vector2(593, 478)
+shape = SubResource("RectangleShape2D_al6tu")
 
 [node name="PlayArea" type="Area2D" parent="." unique_id=53702837 node_paths=PackedStringArray("topMarker", "cancelButton", "confirmButton")]
 position = Vector2(160, 290)
@@ -80,22 +100,22 @@ polygon = PackedVector2Array(-134, -212, -134, 212, 146, 212, 146, -212)
 position = Vector2(0, -238)
 
 [node name="CancelButton" type="Button" parent="PlayArea" unique_id=782739346]
-offset_left = -104.0
-offset_top = 270.0
-offset_right = 109.0
-offset_bottom = 370.0
+offset_left = 115.0
+offset_top = 263.0
+offset_right = 328.0
+offset_bottom = 363.0
 focus_mode = 0
 theme_override_font_sizes/font_size = 64
 text = "Cancel"
 
 [node name="ConfirmButton" type="Button" parent="PlayArea" unique_id=1710663431]
-offset_left = -226.0
-offset_top = -365.0
-offset_right = 278.0
-offset_bottom = -265.0
+offset_left = -160.0
+offset_top = 262.0
+offset_right = 102.345
+offset_bottom = 362.0
 focus_mode = 0
 theme_override_font_sizes/font_size = 64
-text = "Confirm Targets"
+text = "Confirm"
 
 [node name="TargetChoiceManager" type="Node2D" parent="." unique_id=262954001]
 script = ExtResource("6_wqdih")
@@ -141,6 +161,8 @@ script = ExtResource("5_m8xpy")
 [node name="GlobalGameData" type="Node" parent="." unique_id=1333301351]
 script = ExtResource("5_d7p3h")
 
+[connection signal="mouse_entered" from="HandManager/HandHoverArea" to="HandManager/HandHoverArea" method="OnMouseEntered"]
+[connection signal="mouse_exited" from="HandManager/HandHoverArea" to="HandManager/HandHoverArea" method="OnMouseExit"]
 [connection signal="CardChoosingTargets" from="PlayArea" to="TargetChoiceManager" method="HighlightAvailableTargets"]
 [connection signal="CardLeftZone" from="PlayArea" to="TargetChoiceManager" method="UnhighlightAvailableTargets"]
 [connection signal="PotentialCardInArea" from="PlayArea" to="HandManager" method="DisplaceCardFromHand"]

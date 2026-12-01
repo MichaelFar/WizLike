@@ -45,10 +45,7 @@ public partial class PlayArea : Area2D
 			currentCard = potential_card;
 			cardInArea = true;
 			cardEligibleToPlay = currentCard.cardEffectHandler.CanCast();
-			if(cardEligibleToPlay)
-			{
-				
-			}
+			
 				
 		}
 	}
@@ -57,9 +54,17 @@ public partial class PlayArea : Area2D
 		if(currentCard != null)
 		{
 			currentCard.areaToFollow = this;
-			currentCard.topPoint = topMarker;
 			
+			currentCard.topPoint = topMarker;
+			currentCard.cardEffectHandler.MinimumTargetsSelected += () => confirmButton.Show();
+			currentCard.cardEffectHandler.MinimumTargetsNOTSelected += () => confirmButton.Hide();
+			if(currentCard.cardEffectHandler.AllMinimumTargetsSelected())
+			{
+				confirmButton.Show();
+			}
+			//currentCard.Freeze = true;
 			cancelButton.Show();
+			//confirmButton.Show();
 			EmitSignal(SignalName.PotentialCardInArea, currentCard);	
 		}
 			
@@ -68,20 +73,29 @@ public partial class PlayArea : Area2D
 	{
 		
 		//currentCard.cardEffectHandler.RemoveAllTargetsFromList();
+		currentCard.cardEffectHandler.MinimumTargetsSelected -= () => confirmButton.Show();
+		currentCard.cardEffectHandler.MinimumTargetsNOTSelected -= () => confirmButton.Hide();
 		currentCard = null;
 		cardEligibleToPlay = false;
+		
+		cardInArea = false;
+		EmitSignal(SignalName.CardLeftZone);	
 
 		cancelButton.Hide();
+		confirmButton.Hide();
 	}
 	public void CheckCardExit(Node2D node)
 	{
-		if(node as DraggableRigidBody != null)
+		/*
+		if(node as DraggableRigidBody == currentCard)
 		{
 			//
+			//currentCard.Freeze = false;;
 			currentCard = null;
 			cardInArea = false;
 			EmitSignal(SignalName.CardLeftZone);	
 		}
+		*/
 	}
 	
 }

@@ -55,7 +55,7 @@ public partial class TargetArea : Area2D
 		{
 			if(this_event.IsActionReleased("LeftClick"))
 			{
-				if(currentCardEffect !=null)
+				if(currentCardEffect != null)
 				{
 					currentCardEffect.ToggleTargetInCurrentList(this);
 					EmitSignal(SignalName.TargetSelected);
@@ -71,6 +71,7 @@ public partial class TargetArea : Area2D
 						isSelected = false;
 						SetHighlightColor(defaultColor);
 					}
+					
 				}
 			}
 		}
@@ -97,6 +98,7 @@ public partial class TargetArea : Area2D
 			}
 			else
 			{
+				GD.Print("Unhighlighting target");
 				UnhighlightTarget();
 			}
 

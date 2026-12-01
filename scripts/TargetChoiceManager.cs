@@ -107,53 +107,45 @@ public partial class TargetChoiceManager : Node2D
 	
 	public void CheckForTargetLimit()
 	{
-		int num_friendly_selected_targets = 0;
+		
+		List<TargetArea> unselected_friendly_targets = new List<TargetArea>();
+		List<TargetArea> unselected_enemy_targets = new List<TargetArea>();
 		foreach(TargetArea i in friendlyTargets)
 		{
-			if(i.isSelected)
+			if(!i.isSelected)
 			{
-				num_friendly_selected_targets += 1;
+				unselected_friendly_targets.Add(i);
 			}
 			
 		}
-		if(num_friendly_selected_targets >= currentEffectHandler.cardData.numPossibleFriendlyTargets)
+		if(unselected_friendly_targets.Count ==  friendlyTargets.Count - currentEffectHandler.cardData.numPossibleFriendlyTargets)
 		{
-			foreach(TargetArea i in friendlyTargets)
+			foreach(TargetArea i in unselected_friendly_targets)
 			{
-				if(!i.isSelected)
-				{
-					
-					i.SetCurrentCard(null, false);
-					i.UnhighlightTarget();
-				}
-				
+				GD.Print(i + " is not selected");
+				i.SetCurrentCard(null, false);
+				i.UnhighlightTarget();
 			}
 		}
-
-
-		int num_enemy_selected_targets = 0;
+		
 		foreach(TargetArea i in enemyTargets)
 		{
-			if(i.isSelected)
+			if(!i.isSelected)
 			{
-				num_enemy_selected_targets += 1;
+				unselected_enemy_targets.Add(i);
 			}
 			
 		}
-		if(num_enemy_selected_targets >= currentEffectHandler.cardData.numPossibleEnemyTargets)
+		if(unselected_enemy_targets.Count ==  enemyTargets.Count - currentEffectHandler.cardData.numPossibleEnemyTargets)
 		{
-			foreach(TargetArea i in enemyTargets)
+			foreach(TargetArea i in unselected_enemy_targets)
 			{
-				if(!i.isSelected)
-				{
-					
-					i.SetCurrentCard(null, false);
-					i.UnhighlightTarget();
-					
-				}
-				
+				GD.Print(i + " is not selected");
+				i.SetCurrentCard(null, false);
+				i.UnhighlightTarget();
 			}
 		}
+		
 
 		
 	}

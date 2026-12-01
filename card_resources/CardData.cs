@@ -5,10 +5,10 @@ public partial class CardData : Resource
 {
     [Export]public int castingCost = 1;
     [Export]public int numTargets = 1;
-    [Export]public bool targetEnemy = true;
-    [Export]public bool targetFriendly = true;
     [Export]public int numPossibleEnemyTargets = 1;
     [Export]public int numPossibleFriendlyTargets = 0;
+    [Export]public int minimumFriendlyTargets = 0;
+    [Export]public int minimumEnemyTargets = 0;
     [Flags]
     public enum SpellElements
     {
@@ -20,5 +20,16 @@ public partial class CardData : Resource
         //FireAndWater = Fire | Water,
     }
     [Export] SpellElements SpellType;
+    public CardData()
+    {
+        if(minimumEnemyTargets > numPossibleEnemyTargets)
+        {
+            minimumEnemyTargets = numPossibleEnemyTargets;
+        }
+        if(minimumFriendlyTargets > numPossibleFriendlyTargets)
+        {
+            minimumFriendlyTargets = numPossibleFriendlyTargets;
+        }
+    }
 
 }

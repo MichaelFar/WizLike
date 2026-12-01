@@ -9,6 +9,12 @@ public partial class EffectHandler : Node2D, ICastable
 	[Export]public CardData cardData;
 	[Export]public BaseCardControlScene cardControl;
 	private List<TargetArea> currentTargets = new List<TargetArea>();
+	private List<TargetArea> enemyTargets = new List<TargetArea>();
+	private List<TargetArea> friendlyTargets = new List<TargetArea>();
+	[Signal]
+	public delegate void MinimumTargetsSelectedEventHandler();
+	[Signal]
+	public delegate void MinimumTargetsNOTSelectedEventHandler();
 	public override void _Ready()
 	{
 		UpdateCostLabel();
@@ -48,6 +54,33 @@ public partial class EffectHandler : Node2D, ICastable
 			currentTargets.Add(new_target);
 		}
 		
+		if(enemyTargets.Contains(new_target))
+		{
+			enemyTargets.Remove(new_target);
+		}
+		else if(new_target.isEnemy)
+		{
+			enemyTargets.Add(new_target);
+		}
+
+		if(friendlyTargets.Contains(new_target))
+		{
+			friendlyTargets.Remove(new_target);
+		}
+		else if(new_target.isFriendly)
+		{
+			friendlyTargets.Add(new_target);
+		}
+		GD.Print("minumum friendly targets: " + cardData.minimumFriendlyTargets + "\n and current friendly targets is: " + friendlyTargets.Count);
+		GD.Print("minumum enemy targets: " + cardData.minimumEnemyTargets + "\n and current enemy targets is: " + enemyTargets.Count);
+		if(AllMinimumTargetsSelected())
+		{
+			EmitSignal(SignalName.MinimumTargetsSelected);
+		}
+		else
+		{
+			EmitSignal(SignalName.MinimumTargetsNOTSelected);
+		}
 		string current_targets = string.Join<TargetArea>(",", currentTargets);
 		GD.Print(current_targets);
 		
@@ -58,6 +91,12 @@ public partial class EffectHandler : Node2D, ICastable
 	}
 	public void RemoveAllTargetsFromList()
 	{
+		
+	}
+	public bool AllMinimumTargetsSelected()
+	{
+		return (enemyTargets.Count >= cardData.minimumEnemyTargets) && (friendlyTargets.Count >= cardData.minimumFriendlyTargets);
+		
 		
 	}
 }
