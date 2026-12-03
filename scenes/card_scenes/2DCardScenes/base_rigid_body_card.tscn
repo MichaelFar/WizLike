@@ -47,3 +47,5 @@ shape = ExtResource("3_1dyip")
 [node name="EffectHandler" type="Node2D" parent="." unique_id=1508183096]
 script = ExtResource("3_tr60c")
 cardData = SubResource("Resource_fqxn3")
+
+[node name="eff_Damage" type="Node2D" parent="EffectHandler" unique_id=1392900340]

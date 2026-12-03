@@ -75,7 +75,7 @@ public partial class HandManager : Node2D
 		{
 			CardContainer card_instance = deck[cardIndexList[0]].Instantiate<CardContainer>();//Replace with random draw
 			handCurve.AddChild(card_instance);
-			GD.Print("Drawing card at index " + cardIndexList[0]);
+			//GD.Print("Drawing card at index " + cardIndexList[0]);
 			cardInHandIndexList.Add(new CardAndIndex(card_instance, cardIndexList[0]));
 			cardIndexList.Remove(cardIndexList[0]);
 			card_instance.dragArea.Position = Vector2.Zero;
@@ -105,8 +105,8 @@ public partial class HandManager : Node2D
 		{
 			current_ratio += ratio_per_card;
 			i.ProgressRatio = current_ratio;
-			GD.Print(i.ProgressRatio);
-			GD.Print(current_ratio);
+			//GD.Print(i.ProgressRatio);
+			//GD.Print(current_ratio);
 			z_counter += 1;
 			i.myRBCard.ZIndex = (z_counter);
 		}

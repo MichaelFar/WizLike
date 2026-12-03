@@ -45,8 +45,6 @@ public partial class PlayArea : Area2D
 			currentCard = potential_card;
 			cardInArea = true;
 			cardEligibleToPlay = currentCard.cardEffectHandler.CanCast();
-			
-				
 		}
 	}
 	private void PutCardInZone()
@@ -86,16 +84,13 @@ public partial class PlayArea : Area2D
 	}
 	public void CheckCardExit(Node2D node)
 	{
-		/*
+		
 		if(node as DraggableRigidBody == currentCard)
 		{
-			//
-			//currentCard.Freeze = false;;
+			cardInArea = false;	
 			currentCard = null;
-			cardInArea = false;
-			EmitSignal(SignalName.CardLeftZone);	
 		}
-		*/
+		
 	}
 	
 }

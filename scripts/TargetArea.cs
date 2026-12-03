@@ -14,8 +14,21 @@ public partial class TargetArea : Area2D
 	public bool isSelected = false;
 	[Export]public bool isEnemy = true;
 	[Export]public bool isFriendly = false;
+	[Export]public EntityData entityData;
+	[Export]public AnimationPlayer animationPlayer;
+	private float outlineValue;
 	public override void _Ready()
 	{
+		entityData.currentHealth = entityData.maxHealth;
+		targetSprite.Vframes = entityData.VFrames;
+		targetSprite.Hframes = entityData.HFrames;
+		targetSprite.Texture = entityData.entitySprite;
+		targetSprite.Material = entityData.outlineShader;
+		targetSprite.Scale = new Vector2(entityData.scaleMod, entityData.scaleMod);
+		outlineValue = entityData.outlineValue;
+		GD.Print(entityData.entityAnimLibrary.ResourceName + "/"+ entityData.entityAnimLibrary.GetAnimationList()[0]);
+		animationPlayer.Play((entityData.entityAnimLibrary.GetAnimationList()[0]));
+
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -36,7 +49,7 @@ public partial class TargetArea : Area2D
 		ShaderMaterial highlight_shader = targetSprite.Material as ShaderMaterial;
 		if(highlight_shader != null)
 		{
-			highlight_shader.SetShaderParameter("outline_width", 0.1f);
+			highlight_shader.SetShaderParameter("outline_width", outlineValue);
 
 		}
 	}
@@ -46,7 +59,7 @@ public partial class TargetArea : Area2D
 		if(highlight_shader != null)
 		{
 			highlight_shader.SetShaderParameter("outline_width", 0.0f);
-			GD.Print("highlight shader is not null");
+			//int("highlight shader is not null");
 		}
 	}
 	public void HandleClick(Node viewport, InputEvent this_event, int shape_idx)
@@ -61,13 +74,13 @@ public partial class TargetArea : Area2D
 					EmitSignal(SignalName.TargetSelected);
 					if(currentCardEffect.TargetInList(this))
 					{
-						GD.Print("Selecting target");
+						//GD.Print("Selecting target");
 						isSelected = true;
 						SetHighlightColor(selectedColor);	
 					}
 					else
 					{
-						GD.Print("Unselecting target");
+						//int("Unselecting target");
 						isSelected = false;
 						SetHighlightColor(defaultColor);
 					}
@@ -98,7 +111,7 @@ public partial class TargetArea : Area2D
 			}
 			else
 			{
-				GD.Print("Unhighlighting target");
+				//GD.Print("Unhighlighting target");
 				UnhighlightTarget();
 			}
 

@@ -60,7 +60,7 @@ deck = Array[PackedScene]([ExtResource("5_ku8ha"), ExtResource("5_ku8ha"), ExtRe
 handCurve = NodePath("Path2D")
 
 [node name="HandOriginObject" type="Marker2D" parent="HandManager" unique_id=1186797646]
-position = Vector2(2, -175)
+position = Vector2(2, -107)
 
 [node name="Path2D" type="Path2D" parent="HandManager" unique_id=725004455]
 position = Vector2(2, -175)
@@ -68,9 +68,10 @@ scale = Vector2(1, 1.2618506)
 curve = SubResource("Curve2D_2kxp8")
 
 [node name="HandHoverObject" type="Marker2D" parent="HandManager" unique_id=824245068]
-position = Vector2(2, -2)
+position = Vector2(2, 98)
 
 [node name="HandHoverArea" type="Area2D" parent="HandManager" unique_id=601340419 node_paths=PackedStringArray("handPath", "originMarker", "hoverMarker")]
+position = Vector2(0, 86)
 script = ExtResource("5_wqdih")
 handPath = NodePath("../Path2D")
 originMarker = NodePath("../HandOriginObject")

@@ -5,6 +5,16 @@ using GameStateData;
 namespace GameStateData
 {
     public enum TurnState {BeginTurn, CardChoosing, PayForCost, TargetChoosing, EndTurn};
+    [Flags]
+    public enum SpellElements
+    {
+        Fire = 1 << 1,
+        Water = 1 << 2,
+        Earth = 1 << 3,
+        Air = 1 << 4,
+
+        //FireAndWater = Fire | Water,
+    }
     
 }
 public partial class GlobalGameManager : Node
