@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" uid="uid://dl61ysnfxmocb" path="res://sprites/fire-skull-no-fire.png" id="2_kbnmt"]
 [ext_resource type="Material" uid="uid://7slnn30l4nl8" path="res://shaders/outline_shader_mat.tres" id="3_4nj0i"]
 [ext_resource type="AnimationLibrary" uid="uid://n7203g3odloa" path="res://animation_libraries/skull_anim_library.res" id="5_hwy07"]
+[ext_resource type="Script" uid="uid://bqs6h4km2c7fx" path="res://scripts/EntityHealthStateManager.cs" id="6_ba1v1"]
+[ext_resource type="Script" uid="uid://b3vxrelv1xk5n" path="res://scripts/EntityComponentManager.cs" id="6_rois0"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_al6tu"]
 radius = 96.519424
@@ -33,11 +35,46 @@ _data = {
 &"idle": SubResource("Animation_kbnmt")
 }
 
-[node name="TargetArea" type="Area2D" unique_id=777550672 node_paths=PackedStringArray("targetSprite", "animationPlayer")]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hwy07"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(1, 0.101960786, 0.101960786, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+corner_detail = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ba1v1"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.20392157, 1, 0.15686275, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+corner_detail = 6
+
+[node name="TargetArea" type="Area2D" unique_id=777550672 node_paths=PackedStringArray("targetSprite", "animationPlayer", "entityComponentParent")]
 script = ExtResource("1_b5efy")
 targetSprite = NodePath("Sprite2D")
 entityData = ExtResource("2_hwy07")
 animationPlayer = NodePath("AnimationPlayer")
+entityComponentParent = NodePath("EntityComponents")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=226175310]
 texture_filter = 1
@@ -52,4 +89,22 @@ shape = SubResource("CircleShape2D_al6tu")
 libraries/ = SubResource("AnimationLibrary_hwy07")
 libraries/skull_anim_library = ExtResource("5_hwy07")
 
+[node name="HealthBar" type="ProgressBar" parent="." unique_id=1104947700]
+offset_left = -79.0
+offset_top = 99.0
+offset_right = 82.0
+offset_bottom = 117.0
+theme_override_styles/background = SubResource("StyleBoxFlat_hwy07")
+theme_override_styles/fill = SubResource("StyleBoxFlat_ba1v1")
+max_value = 1.0
+value = 1.0
+show_percentage = false
+
+[node name="EntityComponents" type="Node2D" parent="." unique_id=1633166591]
+script = ExtResource("6_rois0")
+
+[node name="EntityHealthStateManager" type="Node2D" parent="EntityComponents" unique_id=1616926967]
+script = ExtResource("6_ba1v1")
+
 [connection signal="input_event" from="." to="." method="HandleClick"]
+[connection signal="EntityTookDamage" from="EntityComponents/EntityHealthStateManager" to="HealthBar" method="set_value"]

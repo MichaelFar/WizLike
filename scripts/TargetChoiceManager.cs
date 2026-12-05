@@ -18,6 +18,15 @@ public partial class TargetChoiceManager : Node2D
 	public override void _Ready()
 	{
 		
+		PopulateTargets();
+		SetAppropriateHighlightColor();
+		
+		StartTargetIdles();
+	}
+
+	public void PopulateTargets()
+	{
+		allTargets = new List<TargetArea>();
 		foreach(Node i in GetChildren())
 		{
 			TargetArea this_area = i as TargetArea;
@@ -26,13 +35,18 @@ public partial class TargetChoiceManager : Node2D
 				allTargets.Add(this_area);
 			}
 		}
-		SetAppropriateHighlightColor();
 		foreach(TargetArea i in allTargets)
 		{
-			
-			
 			i.TargetSelected += () => CheckForTargetLimit();
-			
+		}
+	}
+
+	public void StartTargetIdles()
+	{
+		RandomNumberGenerator rand_obj = new RandomNumberGenerator();
+		for (int i = 0; i < allTargets.Count; i++)
+		{
+			allTargets[i].PlayIdle(i * rand_obj.Randf() * 0.1f);
 		}
 	}
 

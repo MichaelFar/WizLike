@@ -16,19 +16,39 @@ public partial class TargetArea : Area2D
 	[Export]public bool isFriendly = false;
 	[Export]public EntityData entityData;
 	[Export]public AnimationPlayer animationPlayer;
+	[Export]public EntityComponentManager entityComponentParent;
 	private float outlineValue;
+
+	private string idleAnimName = "";
+	private string hurtAnimName = "";
+	private string attackAnimName = "";
 	public override void _Ready()
 	{
-		entityData.currentHealth = entityData.maxHealth;
+
+		UpdateFromEntityData();	
+		
+	}
+	public void UpdateFromEntityData()
+	{
+		//entityData.currentHealth = entityData.maxHealth;
 		targetSprite.Vframes = entityData.VFrames;
 		targetSprite.Hframes = entityData.HFrames;
 		targetSprite.Texture = entityData.entitySprite;
 		targetSprite.Material = entityData.outlineShader;
 		targetSprite.Scale = new Vector2(entityData.scaleMod, entityData.scaleMod);
 		outlineValue = entityData.outlineValue;
-		GD.Print(entityData.entityAnimLibrary.ResourceName + "/"+ entityData.entityAnimLibrary.GetAnimationList()[0]);
-		animationPlayer.Play((entityData.entityAnimLibrary.GetAnimationList()[0]));
-
+		EntityHealthStateManager health_manager= entityComponentParent.GetComponent<EntityHealthStateManager>() as EntityHealthStateManager;
+		if(health_manager != null)
+		{
+			health_manager.PopulateValues(entityData);
+		}
+	}
+	public void PlayIdle(float from_position = 0.0f)
+	{
+		animationPlayer.PlaySection(entityData.animLibraryName + "/"+ "idle", from_position);
+		SceneTreeTimer timer = GetTree().CreateTimer(animationPlayer.CurrentAnimationLength - from_position);
+		timer.Timeout += () => PlayIdle();
+		
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.

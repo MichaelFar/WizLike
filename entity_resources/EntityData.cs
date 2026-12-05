@@ -6,7 +6,6 @@ public partial class EntityData : Resource
 {
     [Export]
     public float maxHealth = 10.0f;
-    public float currentHealth = 0.0f;
     [Export]
     public SpellElements element;
     [Export]
@@ -19,9 +18,19 @@ public partial class EntityData : Resource
     public int VFrames = 1;
     [Export]
     public AnimationLibrary entityAnimLibrary;
+   
+    private StringName _animLibraryPath; // field
+
+    public StringName animLibraryName   // NOTE!!! The getter here is getting the filename of the SAVED animation library, the name of the file must match the name of the animation library
+    {
+        get { return entityAnimLibrary.ResourcePath.Split('/')[entityAnimLibrary.ResourcePath.Split('/').Length - 1].Replace(".res", ""); }   // get method
+        set { _animLibraryPath = value; }  // set method
+    }
     [Export]
     public float scaleMod = 1.0f;
     [Export]
     public float outlineValue = 0.1f;
+    [Export]
+    public int numShields = 0;
 
 }
