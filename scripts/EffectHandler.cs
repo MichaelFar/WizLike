@@ -39,9 +39,18 @@ public partial class EffectHandler : Node2D, ICastable
 		
 	}
 
-    public void CastSpell(TargetArea[] targets)
+    public void CastSpell()
     {
-        throw new NotImplementedException();
+        foreach(Node i in GetChildren())
+		{
+			ICombatEffect combat_effect = i as ICombatEffect;
+			if(combat_effect != null)
+			{
+				combat_effect.SetEnemyTargets(enemyTargets.ToArray());
+				combat_effect.SetFriendlyTargets(friendlyTargets.ToArray());
+				combat_effect.ExecuteEffect();
+			}
+		}
     }
 	public void ToggleTargetInCurrentList(TargetArea new_target)
 	{

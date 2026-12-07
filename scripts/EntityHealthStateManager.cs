@@ -16,6 +16,8 @@ public partial class EntityHealthStateManager : Node2D, IDamageable
 	[Signal]
 	public delegate void EntityReachedZeroHealthEventHandler();
     [Signal]
+	public delegate void EntityHealthChangedEventHandler(float damage_taken);
+    [Signal]
 	public delegate void EntityTookDamageEventHandler(float damage_taken);
     [Signal]
 	public delegate void EntityBlockedDamageEventHandler();
@@ -66,7 +68,8 @@ public partial class EntityHealthStateManager : Node2D, IDamageable
         }
         else
         {
-            EmitSignal(SignalName.EntityTookDamage, currentHealth / maxHealth);
+            EmitSignal(SignalName.EntityHealthChanged, currentHealth / maxHealth);
+            EmitSignal(SignalName.EntityTookDamage, starting_health - currentHealth);
         }
 		if(currentHealth <= 0.0001f)
 		{
@@ -87,6 +90,7 @@ public partial class EntityHealthStateManager : Node2D, IDamageable
     public void HealHealth(float health_to_heal)
     {
         currentHealth = Mathf.Clamp(currentHealth + health_to_heal, 0.0f, maxHealth);
+        EmitSignal(SignalName.EntityHealthChanged, currentHealth / maxHealth);
     }
 
     public void SetCanTakeDamage(bool is_damageable)

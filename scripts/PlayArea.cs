@@ -30,7 +30,7 @@ public partial class PlayArea : Area2D
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
 	public override void _Process(double delta)
 	{
-		if(Input.IsActionJustReleased("LeftClick") && cardInArea && cardEligibleToPlay)
+		if(Input.IsActionJustReleased("LeftClick") && cardInArea && cardEligibleToPlay && GlobalGameManager.Instance.currentTurnState != TurnState.TargetChoosing)
 		{
 			PutCardInZone();
 			GlobalGameManager.Instance.currentTurnState = TurnState.TargetChoosing;
@@ -56,9 +56,12 @@ public partial class PlayArea : Area2D
 			currentCard.topPoint = topMarker;
 			currentCard.cardEffectHandler.MinimumTargetsSelected += () => confirmButton.Show();
 			currentCard.cardEffectHandler.MinimumTargetsNOTSelected += () => confirmButton.Hide();
+			
+			confirmButton.ButtonUp += currentCard.cardEffectHandler.CastSpell;
 			if(currentCard.cardEffectHandler.AllMinimumTargetsSelected())
 			{
 				confirmButton.Show();
+				
 			}
 			//currentCard.Freeze = true;
 			cancelButton.Show();
@@ -69,10 +72,11 @@ public partial class PlayArea : Area2D
 	}
 	public void ResetArea()
 	{
-		
+		GlobalGameManager.Instance.currentTurnState = TurnState.CardChoosing;
 		//currentCard.cardEffectHandler.RemoveAllTargetsFromList();
 		currentCard.cardEffectHandler.MinimumTargetsSelected -= () => confirmButton.Show();
 		currentCard.cardEffectHandler.MinimumTargetsNOTSelected -= () => confirmButton.Hide();
+		confirmButton.ButtonUp -= currentCard.cardEffectHandler.CastSpell;
 		currentCard = null;
 		cardEligibleToPlay = false;
 		
@@ -81,6 +85,7 @@ public partial class PlayArea : Area2D
 
 		cancelButton.Hide();
 		confirmButton.Hide();
+
 	}
 	public void CheckCardExit(Node2D node)
 	{

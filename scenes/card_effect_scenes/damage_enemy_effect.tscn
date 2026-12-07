@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://42i7ymn0w5mj"]
+
+[ext_resource type="Script" uid="uid://b3bf5o3n1ekhp" path="res://scripts/CombatActionEffects/DamageEnemyEffect.cs" id="1_rw0fk"]
+
+[node name="DamageEnemyEffect" type="Node2D" unique_id=641854793]
+script = ExtResource("1_rw0fk")

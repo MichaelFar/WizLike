@@ -5,6 +5,7 @@
 [ext_resource type="Shape2D" uid="uid://bcvy3op8lsn5q" path="res://card_resources/CardRigidBodyShape.tres" id="3_1dyip"]
 [ext_resource type="Script" uid="uid://cuntvmrb3jgy8" path="res://scripts/EffectHandler.cs" id="3_tr60c"]
 [ext_resource type="Script" uid="uid://c8epqqn26krk5" path="res://card_resources/CardData.cs" id="4_fqxn3"]
+[ext_resource type="PackedScene" uid="uid://42i7ymn0w5mj" path="res://scenes/card_effect_scenes/damage_enemy_effect.tscn" id="6_81t64"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_d7p3h"]
 friction = 0.0
@@ -48,4 +49,4 @@ shape = ExtResource("3_1dyip")
 script = ExtResource("3_tr60c")
 cardData = SubResource("Resource_fqxn3")
 
-[node name="DamageEnemyEffect" type="Node2D" parent="EffectHandler" unique_id=1392900340]
+[node name="DamageEnemyEffect" parent="EffectHandler" unique_id=641854793 instance=ExtResource("6_81t64")]

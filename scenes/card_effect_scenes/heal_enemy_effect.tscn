@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://i130jg4jmwmr"]
+
+[ext_resource type="Script" uid="uid://dgewmfknaevxu" path="res://scripts/CombatActionEffects/HealEnemyEffect.cs" id="1_d556e"]
+
+[node name="HealEnemyEffect" type="Node2D" unique_id=1565718075]
+script = ExtResource("1_d556e")

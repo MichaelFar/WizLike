@@ -107,4 +107,4 @@ script = ExtResource("6_rois0")
 script = ExtResource("6_ba1v1")
 
 [connection signal="input_event" from="." to="." method="HandleClick"]
-[connection signal="EntityTookDamage" from="EntityComponents/EntityHealthStateManager" to="HealthBar" method="set_value"]
+[connection signal="EntityHealthChanged" from="EntityComponents/EntityHealthStateManager" to="HealthBar" method="set_value"]
