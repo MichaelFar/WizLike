@@ -7,6 +7,7 @@ public partial class HealEnemyEffect : Node2D, ICombatEffect
 	private TargetArea[] enemyTargets;
 	
 	[Export]float healValue = 3.0f;
+    [Export]float timeToExecute = 1.0f;
 	public override void _Ready()
 	{
 	}
@@ -50,4 +51,8 @@ public partial class HealEnemyEffect : Node2D, ICombatEffect
         HandleEnemyTargets();
     }
 
+    public float GetEffectTime()
+    {
+        return timeToExecute;
+    }
 }

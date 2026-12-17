@@ -14,6 +14,8 @@
 [ext_resource type="AnimationLibrary" uid="uid://n7203g3odloa" path="res://animation_libraries/skull_anim_library.res" id="9_ghxmn"]
 [ext_resource type="Texture2D" uid="uid://dl61ysnfxmocb" path="res://sprites/fire-skull-no-fire.png" id="10_w4hc6"]
 [ext_resource type="Script" uid="uid://b8j6wm22qw1ql" path="res://entity_resources/EntityData.cs" id="11_eopf3"]
+[ext_resource type="Shader" uid="uid://bs7x4dp3usb7j" path="res://shaders/ShineShader.gdshader" id="15_ceflc"]
+[ext_resource type="Texture2D" uid="uid://c6uh360bvj5iu" path="res://sprites/#1 - Transparent Icons.png" id="15_eopf3"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_07rq4"]
 sky_top_color = Color(0.72330135, 0.18382582, 0.60061365, 1)
@@ -985,6 +987,111 @@ scaleMod = 3.0
 outlineValue = 0.01
 metadata/_custom_type_script = "uid://b8j6wm22qw1ql"
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dhdb4"]
+shader = ExtResource("15_ceflc")
+shader_parameter/Line_Smoothness = 0.10000000149012
+shader_parameter/Line_Width = 0.20000000298023
+shader_parameter/Brightness = 8.11
+shader_parameter/Rotation_deg = 30.0
+shader_parameter/Distortion = 1.8
+shader_parameter/Speed = 0.905
+shader_parameter/Position = 0.0
+shader_parameter/Position_Min = 0.25
+shader_parameter/Position_Max = 0.5
+shader_parameter/Alpha = 1.0
+
+[sub_resource type="Gradient" id="Gradient_ceflc"]
+offsets = PackedFloat32Array(0.0042643924, 0.5074627, 1)
+colors = PackedColorArray(0.9529412, 0.39215687, 1, 1, 0, 0, 0.5647059, 1, 0.22745098, 0.98039216, 0.09411765, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_qelsa"]
+gradient = SubResource("Gradient_ceflc")
+
+[sub_resource type="Shader" id="Shader_dhdb4"]
+code = "shader_type canvas_item;
+render_mode blend_premul_alpha;
+
+uniform float Line_Smoothness : hint_range(0, 0.1) = 0.045;
+uniform float Line_Width : hint_range(0, 0.2) = 0.09;
+uniform float Brightness = 3.0;
+uniform float Rotation_deg : hint_range(-90, 90) = 30;
+uniform float Distortion : hint_range(1, 2) = 1.8;
+uniform float Speed = 0.7;
+uniform float Position : hint_range(0, 1) = 0;
+uniform float Position_Min = 0.25;
+uniform float Position_Max = 0.5;
+uniform float Alpha : hint_range(0, 1) = 1;
+
+vec2 rotate_uv(vec2 uv, vec2 center, float rotation, bool use_degrees){
+		float _angle = rotation;
+		if(use_degrees){
+			_angle = rotation * (3.1415926/180.0);
+		}
+		mat2 _rotation = mat2(
+			vec2(cos(_angle), -sin(_angle)),
+			vec2(sin(_angle), cos(_angle))
+		);
+		vec2 _delta = uv - center;
+		_delta = _rotation * _delta;
+		return _delta + center;
+	}
+
+void fragment() {
+	
+	vec2 center_uv = UV - vec2(0.5, 0.5);
+	float gradient_to_edge = max(abs(center_uv.x), abs(center_uv.y));
+	gradient_to_edge = gradient_to_edge * Distortion;
+	gradient_to_edge = 1.0 - gradient_to_edge;
+	vec2 rotaded_uv = rotate_uv(UV, vec2(0.5, 0.5), Rotation_deg, true);
+	
+	float remapped_position;
+	{
+		float output_range = Position_Max - Position_Min;
+		remapped_position = Position_Min + output_range * Position;
+	}
+	
+	float remapped_time = TIME * Speed + remapped_position;
+	remapped_time = fract(remapped_time);
+	{
+		float output_range = 2.0 - (-2.0);
+		remapped_time = -2.0 + output_range * remapped_time;
+	}
+	
+	vec2 offset_uv = vec2(rotaded_uv.xy) + vec2(remapped_time, 0.0);
+	float line = vec3(offset_uv, 0.0).x;
+	line = abs(line);
+	line = gradient_to_edge * line;
+	line = sqrt(line);
+	
+	float line_smoothness = clamp(Line_Smoothness, 0.001, 1.0);
+	float offset_plus = Line_Width + line_smoothness;
+	float offset_minus = Line_Width - line_smoothness;
+	
+	float remapped_line;
+	{
+		float input_range = offset_minus - offset_plus;
+		remapped_line = (line - offset_plus) / input_range;
+	}
+	remapped_line = remapped_line * Brightness;
+	remapped_line = min(remapped_line, Alpha);
+	COLOR.rgb = vec3(COLOR.xyz) * vec3(remapped_line);
+	COLOR.a = remapped_line;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6gp4q"]
+shader = SubResource("Shader_dhdb4")
+shader_parameter/Line_Smoothness = 0.045
+shader_parameter/Line_Width = 0.134000006365
+shader_parameter/Brightness = 3.0
+shader_parameter/Rotation_deg = 30.0
+shader_parameter/Distortion = 1.8
+shader_parameter/Speed = 0.0
+shader_parameter/Position = 0.0
+shader_parameter/Position_Min = 0.25
+shader_parameter/Position_Max = 0.5
+shader_parameter/Alpha = 1.0
+
 [node name="Node3D" type="Node3D" unique_id=709772302]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=495519192]
@@ -1073,43 +1180,43 @@ eligibleAllyTargetColor = Color(0, 0.8980392, 0, 1)
 selectedTargetColor = Color(0.9098039, 0.7647059, 0, 1)
 
 [node name="TargetArea" parent="TargetChoiceManager" unique_id=777550672 instance=ExtResource("7_rl0fq")]
-position = Vector2(966, 300)
+position = Vector2(1175, 300)
 isEnemy = false
 isFriendly = true
 entityData = SubResource("Resource_dhdb4")
 
 [node name="TargetArea2" parent="TargetChoiceManager" unique_id=1314752656 instance=ExtResource("7_rl0fq")]
-position = Vector2(673, 300)
+position = Vector2(882, 300)
 isEnemy = false
 isFriendly = true
 entityData = SubResource("Resource_6gp4q")
 
 [node name="TargetArea3" parent="TargetChoiceManager" unique_id=1016691264 instance=ExtResource("7_rl0fq")]
-position = Vector2(1255, 300)
+position = Vector2(1464, 300)
 isEnemy = false
 isFriendly = true
 entityData = SubResource("Resource_50d1v")
 
 [node name="TargetArea4" parent="TargetChoiceManager" unique_id=2037752369 instance=ExtResource("7_rl0fq")]
-position = Vector2(1527, 300)
+position = Vector2(1736, 300)
 isEnemy = false
 isFriendly = true
 entityData = SubResource("Resource_lwjwq")
 
 [node name="TargetArea5" parent="TargetChoiceManager" unique_id=1942398292 instance=ExtResource("7_rl0fq")]
-position = Vector2(966, 101)
+position = Vector2(1175, 101)
 entityData = SubResource("Resource_lvtyt")
 
 [node name="TargetArea6" parent="TargetChoiceManager" unique_id=651242302 instance=ExtResource("7_rl0fq")]
-position = Vector2(673, 101)
+position = Vector2(882, 101)
 entityData = SubResource("Resource_bt3rb")
 
 [node name="TargetArea7" parent="TargetChoiceManager" unique_id=370770600 instance=ExtResource("7_rl0fq")]
-position = Vector2(1255, 101)
+position = Vector2(1464, 101)
 entityData = SubResource("Resource_y8p08")
 
 [node name="TargetArea8" parent="TargetChoiceManager" unique_id=316040279 instance=ExtResource("7_rl0fq")]
-position = Vector2(1527, 101)
+position = Vector2(1736, 101)
 entityData = SubResource("Resource_j5nmb")
 
 [node name="GlobalGameManager" type="Node" parent="." unique_id=722433341]
@@ -1117,6 +1224,38 @@ script = ExtResource("5_m8xpy")
 
 [node name="GlobalGameData" type="Node" parent="." unique_id=1333301351]
 script = ExtResource("5_d7p3h")
+
+[node name="#1TransparentIcons" type="Sprite2D" parent="." unique_id=733543222]
+self_modulate = Color(4.7841144, 4.7841144, 0.4670901, 1)
+clip_children = 2
+texture_filter = 1
+position = Vector2(405, 119)
+scale = Vector2(3, 3)
+texture = ExtResource("15_eopf3")
+hframes = 16
+vframes = 27
+frame = 207
+
+[node name="Sprite2D" type="Sprite2D" parent="#1TransparentIcons" unique_id=55239467]
+material = SubResource("ShaderMaterial_dhdb4")
+position = Vector2(-0.25, -1)
+scale = Vector2(0.28906253, 0.40624994)
+texture = SubResource("GradientTexture2D_qelsa")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=783478574]
+visible = false
+clip_children = 2
+offset_left = 404.5
+offset_top = 117.0
+offset_right = 444.5
+offset_bottom = 157.0
+texture = ExtResource("15_eopf3")
+
+[node name="ColorRect" type="ColorRect" parent="TextureRect" unique_id=1220129061]
+material = SubResource("ShaderMaterial_6gp4q")
+layout_mode = 0
+offset_right = 297.5
+offset_bottom = 279.0
 
 [connection signal="mouse_entered" from="HandManager/HandHoverArea" to="HandManager/HandHoverArea" method="OnMouseEntered"]
 [connection signal="mouse_exited" from="HandManager/HandHoverArea" to="HandManager/HandHoverArea" method="OnMouseExit"]

@@ -38,20 +38,28 @@ public partial class EffectHandler : Node2D, ICastable
 		}
 		
 	}
-
+	
     public void CastSpell()
     {
-        foreach(Node i in GetChildren())
-		{
-			ICombatEffect combat_effect = i as ICombatEffect;
-			if(combat_effect != null)
-			{
-				combat_effect.SetEnemyTargets(enemyTargets.ToArray());
-				combat_effect.SetFriendlyTargets(friendlyTargets.ToArray());
-				combat_effect.ExecuteEffect();
-			}
-		}
+
+        ActivateEffect(0);
+		
+
     }
+	public void ActivateEffect(int effect_index)
+	{
+		if(GetChildren().Count == effect_index)
+		{
+			return;
+		}
+		ICombatEffect combat_effect = GetChildren()[effect_index] as ICombatEffect;
+		combat_effect.SetEnemyTargets(enemyTargets.ToArray());
+		combat_effect.SetFriendlyTargets(friendlyTargets.ToArray());
+		combat_effect.ExecuteEffect();
+		SceneTreeTimer timer = GetTree().CreateTimer(combat_effect.GetEffectTime());
+		timer.Timeout += () => ActivateEffect(effect_index + 1);
+		//return new EffectAndIndex(effect_index, combat_effect);
+	}
 	public void ToggleTargetInCurrentList(TargetArea new_target)
 	{
 		if(currentTargets.Contains(new_target))

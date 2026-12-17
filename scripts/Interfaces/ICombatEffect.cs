@@ -10,4 +10,5 @@ public interface ICombatEffect
     public void HandleEnemyTargets();
     public void HandleFriendlyTargets();
     public void ExecuteEffect();
+    public float GetEffectTime();
 }

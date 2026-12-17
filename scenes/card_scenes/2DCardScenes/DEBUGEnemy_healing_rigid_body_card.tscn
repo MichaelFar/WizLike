@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dnxg055mio3dm" path="res://scripts/DraggableRigidBody.cs" id="1_cuy3j"]
 [ext_resource type="Script" uid="uid://1c5vpqct3b0t" path="res://scripts/BaseCardControlScene.cs" id="2_2uvi7"]
+[ext_resource type="Script" uid="uid://chk7sydnth53" path="res://scripts/CardShaderManager.cs" id="2_4w377"]
 [ext_resource type="Shape2D" uid="uid://bcvy3op8lsn5q" path="res://card_resources/CardRigidBodyShape.tres" id="3_4w377"]
 [ext_resource type="Texture2D" uid="uid://wy41508u2db5" path="res://sprites/GhostIdle.png" id="3_dtt6r"]
 [ext_resource type="Script" uid="uid://cuntvmrb3jgy8" path="res://scripts/EffectHandler.cs" id="4_dtt6r"]
@@ -11,8 +12,83 @@
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_d7p3h"]
 friction = 0.0
 
-[sub_resource type="ViewportTexture" id="ViewportTexture_8t0iy"]
-viewport_path = NodePath("Sprite2D/SubViewport")
+[sub_resource type="Shader" id="Shader_1sbyk"]
+code = "/// Faux 3D Perspective Shader for 2D CanvasItems in Godot.
+/// By CodeVogel (https://codevogel.com), based on Hei's '2D-perspective' shader (https://godotshaders.com/shader/2d-perspective/)
+/// This version adds versatility for showing front/back textures.
+// MIT Licensed
+
+shader_type canvas_item;
+
+uniform bool cull_backface = true;
+uniform bool use_front = true;
+uniform float fov : hint_range(1, 179) = 90.0;
+uniform float rot_y_deg : hint_range(-360, 360) = 0.0;
+uniform float rot_x_deg : hint_range(-360, 360) = 0.0;
+uniform float inset : hint_range(0, 1) = 0.0;
+
+varying vec2 offset;
+varying vec3 world_pos_3d;
+
+void vertex() {
+	float rot_y_rad = radians(rot_y_deg);
+	float rot_x_rad = radians(rot_x_deg);
+
+	float sin_y = sin(rot_y_rad), cos_y = cos(rot_y_rad);
+	float sin_x = sin(rot_x_rad), cos_x = cos(rot_x_rad);
+
+	// Construct rotation matrix
+	mat3 rotation_matrix;
+	rotation_matrix[0] = vec3(cos_y, 0.0, -sin_y);
+	rotation_matrix[1] = vec3(sin_y * sin_x, cos_x, cos_y * sin_x);
+	rotation_matrix[2] = vec3(sin_y * cos_x, -sin_x, cos_y * cos_x);
+
+	// Project UV coordinates into pseudo-3D space
+	float perspective_scale = tan(radians(fov) * 0.5);
+	world_pos_3d = rotation_matrix * vec3(UV - 0.5, 0.5 / perspective_scale);
+
+	// Adjust XY coordinates based on perspective depth
+	float depth_scale = (0.5 / perspective_scale) + 0.5;
+	world_pos_3d.xy *= depth_scale * rotation_matrix[2].z;
+	offset = depth_scale * rotation_matrix[2].xy;
+
+	// Apply perspective transformation to vertex position 
+	VERTEX += (UV - 0.5) / TEXTURE_PIXEL_SIZE * perspective_scale * (1.0 - inset);
+}
+
+void fragment() {
+	// Discard back-facing fragments if culling is enabled
+	if (cull_backface && world_pos_3d.z <= 0.0) discard;
+
+	// Perspective divide to get 2D UV coordinates
+	vec2 projected_uv = (world_pos_3d.xy / world_pos_3d.z) - offset + 0.5;
+
+	// Discard pixels outside of the rectangle
+	if (projected_uv.x < 0.0 || projected_uv.x > 1.0 || projected_uv.y < 0.0 || projected_uv.y > 1.0)
+		discard;
+
+	// Sample the texture depending on which face is visible
+	if (use_front) {
+		COLOR = texture(TEXTURE, projected_uv);
+	} else {
+		// flip back face uv horizontally to keep texture orientation correct
+		COLOR = texture(TEXTURE, vec2(1.0 - projected_uv.x, projected_uv.y));
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_81t64"]
+resource_local_to_scene = true
+shader = SubResource("Shader_1sbyk")
+shader_parameter/cull_backface = true
+shader_parameter/use_front = true
+shader_parameter/fov = 90.0
+shader_parameter/rot_y_deg = 0.0
+shader_parameter/rot_x_deg = 0.0
+shader_parameter/inset = 0.0
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_xh7ac"]
+viewport_path = NodePath("CardSpriteFinalRender/SubViewport")
 
 [sub_resource type="Animation" id="Animation_ltral"]
 length = 0.001
@@ -78,19 +154,21 @@ gravity_scale = 0.0
 linear_damp = 30.0
 angular_damp_mode = 1
 script = ExtResource("1_cuy3j")
-myCardScene = NodePath("Sprite2D/SubViewport/BaseCardScene")
+myCardScene = NodePath("CardSpriteFinalRender/SubViewport/BaseCardScene")
 cardEffectHandler = NodePath("EffectHandler")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1489553622]
+[node name="CardSpriteFinalRender" type="Sprite2D" parent="." unique_id=1711755208]
 texture_filter = 1
+material = SubResource("ShaderMaterial_81t64")
 scale = Vector2(7, 7)
-texture = SubResource("ViewportTexture_8t0iy")
+texture = SubResource("ViewportTexture_xh7ac")
+script = ExtResource("2_4w377")
 
-[node name="SubViewport" type="SubViewport" parent="Sprite2D" unique_id=2021823075]
+[node name="SubViewport" type="SubViewport" parent="CardSpriteFinalRender" unique_id=2021823075]
 transparent_bg = true
 size = Vector2i(40, 60)
 
-[node name="BaseCardScene" type="Control" parent="Sprite2D/SubViewport" unique_id=1004032580 node_paths=PackedStringArray("costLabel")]
+[node name="BaseCardScene" type="Control" parent="CardSpriteFinalRender/SubViewport" unique_id=1004032580 node_paths=PackedStringArray("costLabel")]
 propagate_maximum_size = true
 clip_contents = true
 layout_mode = 3
@@ -101,10 +179,10 @@ offset_transform_enabled = true
 script = ExtResource("2_2uvi7")
 costLabel = NodePath("Cost Label")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="Sprite2D/SubViewport/BaseCardScene" unique_id=1035762014]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="CardSpriteFinalRender/SubViewport/BaseCardScene" unique_id=1035762014]
 libraries/ = SubResource("AnimationLibrary_ltral")
 
-[node name="PanelContainer" type="PanelContainer" parent="Sprite2D/SubViewport/BaseCardScene" unique_id=1170349956]
+[node name="PanelContainer" type="PanelContainer" parent="CardSpriteFinalRender/SubViewport/BaseCardScene" unique_id=1170349956]
 texture_filter = 1
 clip_contents = true
 layout_mode = 1
@@ -115,32 +193,32 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_ylkar")
 
-[node name="SubViewportContainer" type="SubViewportContainer" parent="Sprite2D/SubViewport/BaseCardScene/PanelContainer" unique_id=110376009]
+[node name="SubViewportContainer" type="SubViewportContainer" parent="CardSpriteFinalRender/SubViewport/BaseCardScene/PanelContainer" unique_id=110376009]
 texture_filter = 1
 layout_mode = 2
 stretch = true
 
-[node name="SubViewport" type="SubViewport" parent="Sprite2D/SubViewport/BaseCardScene/PanelContainer/SubViewportContainer" unique_id=1831766037]
+[node name="SubViewport" type="SubViewport" parent="CardSpriteFinalRender/SubViewport/BaseCardScene/PanelContainer/SubViewportContainer" unique_id=1831766037]
 transparent_bg = true
 handle_input_locally = false
 size = Vector2i(36, 56)
 size_2d_override_stretch = true
 render_target_update_mode = 4
 
-[node name="GhostIdle" type="Sprite2D" parent="Sprite2D/SubViewport/BaseCardScene/PanelContainer/SubViewportContainer/SubViewport" unique_id=1388319032]
+[node name="GhostIdle" type="Sprite2D" parent="CardSpriteFinalRender/SubViewport/BaseCardScene/PanelContainer/SubViewportContainer/SubViewport" unique_id=1388319032]
 self_modulate = Color(0, 1, 0, 1)
 texture_filter = 1
 position = Vector2(17, 17)
 texture = ExtResource("3_dtt6r")
 hframes = 6
 
-[node name="BoxContainer" type="BoxContainer" parent="Sprite2D/SubViewport/BaseCardScene" unique_id=1279230953]
+[node name="BoxContainer" type="BoxContainer" parent="CardSpriteFinalRender/SubViewport/BaseCardScene" unique_id=1279230953]
 layout_mode = 0
 offset_right = 1.0
 offset_bottom = 23.0
 vertical = true
 
-[node name="Cost Label" type="Label" parent="Sprite2D/SubViewport/BaseCardScene" unique_id=1656534116]
+[node name="Cost Label" type="Label" parent="CardSpriteFinalRender/SubViewport/BaseCardScene" unique_id=1656534116]
 layout_mode = 1
 offset_left = 3.0
 offset_top = -1.0

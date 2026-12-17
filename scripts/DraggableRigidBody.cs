@@ -13,6 +13,8 @@ public partial class DraggableRigidBody : RigidBody2D
 	[Export]public Marker2D topPoint;
 	[Export]public BaseCardControlScene myCardScene;
 	[Export]public EffectHandler cardEffectHandler;
+
+	
 	public override void _Ready()
 	{
 		
@@ -36,6 +38,8 @@ public partial class DraggableRigidBody : RigidBody2D
 				RotationDegrees = 0.0f;
 			}
 		}
+		
+		
 		
 			
     }

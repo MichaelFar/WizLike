@@ -7,6 +7,7 @@ public partial class DamageEnemyEffect : Node2D, ICombatEffect
 	private TargetArea[] enemyTargets;
 	
 	[Export]float damage = 3.0f;
+    [Export]public float timeToExecute = 0.3f;
 	public override void _Ready()
 	{
 	}
@@ -26,22 +27,33 @@ public partial class DamageEnemyEffect : Node2D, ICombatEffect
         return;
     }
 
+    
     public void HandleEnemyTargets()
     {
-        foreach (TargetArea i in enemyTargets)
-		{
-            //GD.Print("Dealing damage");
-			EntityHealthStateManager health_manager = i.entityComponentParent.GetComponent<EntityHealthStateManager>() as EntityHealthStateManager;
-			if(health_manager != null)
-			{
-                
-				if(health_manager.CanTakeDamage())
-				{
-					health_manager.TakeDamage(damage);
-				}
-			}
-		}
+
+        ExecuteEffect(0, enemyTargets);
+		
+
     }
+	public void ExecuteEffect(int effect_index, TargetArea[] targets)
+	{
+		if(targets.Length == effect_index)
+		{
+			return;
+		}
+		EntityHealthStateManager health_manager = targets[effect_index].entityComponentParent.GetComponent<EntityHealthStateManager>() as EntityHealthStateManager;
+        if(health_manager != null)
+        {
+            
+            if(health_manager.CanTakeDamage())
+            {
+                health_manager.TakeDamage(damage);
+            }
+        }
+		SceneTreeTimer timer = GetTree().CreateTimer(timeToExecute);
+		timer.Timeout += () => ExecuteEffect(effect_index + 1, targets);
+		//return new EffectAndIndex(effect_index, combat_effect);
+	}
 
     public void HandleFriendlyTargets()
     {
@@ -51,6 +63,11 @@ public partial class DamageEnemyEffect : Node2D, ICombatEffect
     public void ExecuteEffect()
     {
         HandleEnemyTargets();
+    }
+
+    public float GetEffectTime()
+    {
+        return timeToExecute;
     }
 
 }
