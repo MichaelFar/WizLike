@@ -1,0 +1,1138 @@
+[gd_scene format=3 uid="uid://0cgd7djnvlk7"]
+
+[ext_resource type="Script" uid="uid://bjqdu3xvinjej" path="res://scripts/HandManager.cs" id="1_ohwxf"]
+[ext_resource type="PackedScene" uid="uid://3r5acksoviqn" path="res://scenes/card_scenes/2DCardScenes/base_card_container.tscn" id="2_blj0x"]
+[ext_resource type="PackedScene" uid="uid://bcoinqin3csoj" path="res://scenes/card_scenes/2DCardScenes/debug_alt_card_1/alt1_card_container.tscn" id="3_6r8bj"]
+[ext_resource type="PackedScene" uid="uid://djocms1yi356n" path="res://scenes/card_scenes/2DCardScenes/DEBUG_healing_enemy_container.tscn" id="4_da1ml"]
+[ext_resource type="Script" uid="uid://c5fbai57fqcyk" path="res://scripts/HandHoverArea.cs" id="5_lef5q"]
+[ext_resource type="Script" uid="uid://cvms4lo0g2igs" path="res://scripts/PlayArea.cs" id="6_aepks"]
+[ext_resource type="Script" uid="uid://b4fbaninpogbr" path="res://scripts/TargetChoiceManager.cs" id="7_ff51q"]
+[ext_resource type="PackedScene" uid="uid://bdt86xwq6xdkm" path="res://scenes/PlaySpaceScenes/target_area.tscn" id="8_gcf8m"]
+[ext_resource type="AnimationLibrary" uid="uid://n7203g3odloa" path="res://animation_libraries/skull_anim_library.res" id="9_dobui"]
+[ext_resource type="Texture2D" uid="uid://dl61ysnfxmocb" path="res://sprites/fire-skull-no-fire.png" id="10_cto7h"]
+[ext_resource type="Script" uid="uid://b8j6wm22qw1ql" path="res://entity_resources/EntityData.cs" id="11_iwqrp"]
+[ext_resource type="Script" uid="uid://dauqbj1g1pmsy" path="res://scripts/GlobalGameManager.cs" id="12_36hrl"]
+[ext_resource type="Script" uid="uid://ci0h707ifb67k" path="res://scripts/GlobalGameData.cs" id="13_tvfrr"]
+[ext_resource type="Texture2D" uid="uid://c6uh360bvj5iu" path="res://sprites/#1 - Transparent Icons.png" id="14_ebgdu"]
+[ext_resource type="Shader" uid="uid://bs7x4dp3usb7j" path="res://shaders/ShineShader.gdshader" id="15_62tjo"]
+
+[sub_resource type="Curve2D" id="Curve2D_2kxp8"]
+_data = {
+"points": PackedVector2Array(-54.51671, 196.0805, 54.51671, -196.0805, -180, 560, -22.325779, -179.47412, 22.325779, 179.47412, 1380, 560)
+}
+point_count = 2
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_al6tu"]
+size = Vector2(1922, 428.5)
+
+[sub_resource type="Shader" id="Shader_eopf3"]
+resource_local_to_scene = true
+code = "shader_type canvas_item;
+render_mode unshaded;
+
+uniform float outline_width : hint_range(0.0, 32.0) = 4.0;
+uniform vec4 outline_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+
+// AtlasTexture region in atlas pixels. These values are explicit because
+// REGION_RECT is unavailable in vertex().
+uniform vec2 atlas_region_pos = vec2(0.0);
+uniform vec2 atlas_region_size = vec2(1.0);
+uniform vec2 draw_size = vec2(1.0);
+
+varying vec2 expanded_local_uv;
+varying vec4 item_modulate;
+
+vec2 resolved_region_size(vec2 atlas_size) {
+    return atlas_region_size.x > 1.0 && atlas_region_size.y > 1.0
+        ? atlas_region_size
+        : atlas_size;
+}
+
+void vertex() {
+    vec2 atlas_size = vec2(1.0) / TEXTURE_PIXEL_SIZE;
+    vec2 region_size = resolved_region_size(atlas_size);
+    vec2 region_uv_pos = atlas_region_pos / atlas_size;
+    vec2 region_uv_size = region_size / atlas_size;
+    // Atlas sprites supply region UVs rather than quad-local UVs.
+    expanded_local_uv = (UV - region_uv_pos) / region_uv_size;
+    item_modulate = COLOR;
+    VERTEX += (expanded_local_uv * 2.0 - 1.0) * outline_width;
+}
+
+void fragment() {
+    vec2 atlas_size = vec2(1.0) / TEXTURE_PIXEL_SIZE;
+    vec2 region_size = resolved_region_size(atlas_size);
+    vec2 resolved_draw_size = max(draw_size, vec2(1.0));
+    vec2 outline_size = vec2(outline_width);
+    vec2 expanded_draw_size = resolved_draw_size + outline_size * 2.0;
+
+    // Outline geometry and sampling use node-local draw pixels. Atlas pixels
+    // are only used at texture lookup, so differently sized sprites retain
+    // the same visual stroke width.
+    vec2 draw_pixel = expanded_local_uv * expanded_draw_size - outline_size;
+    bool inside_source =
+        draw_pixel.x >= 0.0 &&
+        draw_pixel.y >= 0.0 &&
+        draw_pixel.x < resolved_draw_size.x &&
+        draw_pixel.y < resolved_draw_size.y;
+
+    vec4 sampled_rgba = vec4(0.0);
+    if (inside_source) {
+        vec2 region_pixel = draw_pixel / resolved_draw_size * region_size;
+        vec2 safe_pixel = clamp(region_pixel, vec2(0.5), region_size - vec2(0.5));
+        sampled_rgba = texture(TEXTURE, (atlas_region_pos + safe_pixel) / atlas_size);
+    }
+
+    float outline_alpha = 0.0;
+    if (outline_width > 0.0) {
+        const int direction_count = 16;
+        const int step_count = 4;
+        for (int direction_index = 0; direction_index < direction_count; direction_index++) {
+            float angle = TAU * float(direction_index) / float(direction_count);
+            vec2 direction = vec2(cos(angle), sin(angle));
+            for (int step_index = 1; step_index <= step_count; step_index++) {
+                float step_ratio = float(step_index) / float(step_count);
+                vec2 sample_draw_pixel = draw_pixel + direction * outline_size * step_ratio;
+                bool sample_inside =
+                    sample_draw_pixel.x >= 0.0 &&
+                    sample_draw_pixel.y >= 0.0 &&
+                    sample_draw_pixel.x < resolved_draw_size.x &&
+                    sample_draw_pixel.y < resolved_draw_size.y;
+                if (sample_inside) {
+                    vec2 sample_pixel = sample_draw_pixel / resolved_draw_size * region_size;
+                    vec2 safe_sample_pixel = clamp(sample_pixel, vec2(0.5), region_size - vec2(0.5));
+                    outline_alpha = max(
+                        outline_alpha,
+                        texture(TEXTURE, (atlas_region_pos + safe_sample_pixel) / atlas_size).a);
+                }
+            }
+        }
+    }
+
+    outline_alpha *= outline_tint.a * (1.0 - sampled_rgba.a);
+    vec4 result_rgba = vec4(outline_tint.rgb, outline_alpha);
+    result_rgba.rgb = mix(result_rgba.rgb, sampled_rgba.rgb, sampled_rgba.a);
+    result_rgba.a = sampled_rgba.a + outline_alpha;
+    COLOR = result_rgba * item_modulate;
+}
+
+
+//void light() {
+//	// Called for every pixel for every light affecting the CanvasItem.
+//	// Uncomment to replace the default light processing function with this one.
+//}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ceflc"]
+resource_local_to_scene = true
+shader = SubResource("Shader_eopf3")
+shader_parameter/outline_width = 0.0
+shader_parameter/outline_tint = Color(1, 0.9254902, 0, 1)
+shader_parameter/atlas_region_pos = Vector2(0, 0)
+shader_parameter/atlas_region_size = Vector2(1, 1)
+shader_parameter/draw_size = Vector2(1, 1)
+
+[sub_resource type="Resource" id="Resource_dhdb4"]
+resource_local_to_scene = true
+script = ExtResource("11_iwqrp")
+entitySprite = ExtResource("10_cto7h")
+outlineShader = SubResource("ShaderMaterial_ceflc")
+HFrames = 4
+entityAnimLibrary = ExtResource("9_dobui")
+scaleMod = 3.0
+outlineValue = 0.01
+metadata/_custom_type_script = "uid://b8j6wm22qw1ql"
+
+[sub_resource type="Shader" id="Shader_qelsa"]
+resource_local_to_scene = true
+code = "shader_type canvas_item;
+render_mode unshaded;
+
+uniform float outline_width : hint_range(0.0, 32.0) = 4.0;
+uniform vec4 outline_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+
+// AtlasTexture region in atlas pixels. These values are explicit because
+// REGION_RECT is unavailable in vertex().
+uniform vec2 atlas_region_pos = vec2(0.0);
+uniform vec2 atlas_region_size = vec2(1.0);
+uniform vec2 draw_size = vec2(1.0);
+
+varying vec2 expanded_local_uv;
+varying vec4 item_modulate;
+
+vec2 resolved_region_size(vec2 atlas_size) {
+    return atlas_region_size.x > 1.0 && atlas_region_size.y > 1.0
+        ? atlas_region_size
+        : atlas_size;
+}
+
+void vertex() {
+    vec2 atlas_size = vec2(1.0) / TEXTURE_PIXEL_SIZE;
+    vec2 region_size = resolved_region_size(atlas_size);
+    vec2 region_uv_pos = atlas_region_pos / atlas_size;
+    vec2 region_uv_size = region_size / atlas_size;
+    // Atlas sprites supply region UVs rather than quad-local UVs.
+    expanded_local_uv = (UV - region_uv_pos) / region_uv_size;
+    item_modulate = COLOR;
+    VERTEX += (expanded_local_uv * 2.0 - 1.0) * outline_width;
+}
+
+void fragment() {
+    vec2 atlas_size = vec2(1.0) / TEXTURE_PIXEL_SIZE;
+    vec2 region_size = resolved_region_size(atlas_size);
+    vec2 resolved_draw_size = max(draw_size, vec2(1.0));
+    vec2 outline_size = vec2(outline_width);
+    vec2 expanded_draw_size = resolved_draw_size + outline_size * 2.0;
+
+    // Outline geometry and sampling use node-local draw pixels. Atlas pixels
+    // are only used at texture lookup, so differently sized sprites retain
+    // the same visual stroke width.
+    vec2 draw_pixel = expanded_local_uv * expanded_draw_size - outline_size;
+    bool inside_source =
+        draw_pixel.x >= 0.0 &&
+        draw_pixel.y >= 0.0 &&
+        draw_pixel.x < resolved_draw_size.x &&
+        draw_pixel.y < resolved_draw_size.y;
+
+    vec4 sampled_rgba = vec4(0.0);
+    if (inside_source) {
+        vec2 region_pixel = draw_pixel / resolved_draw_size * region_size;
+        vec2 safe_pixel = clamp(region_pixel, vec2(0.5), region_size - vec2(0.5));
+        sampled_rgba = texture(TEXTURE, (atlas_region_pos + safe_pixel) / atlas_size);
+    }
+
+    float outline_alpha = 0.0;
+    if (outline_width > 0.0) {
+        const int direction_count = 16;
+        const int step_count = 4;
+        for (int direction_index = 0; direction_index < direction_count; direction_index++) {
+            float angle = TAU * float(direction_index) / float(direction_count);
+            vec2 direction = vec2(cos(angle), sin(angle));
+            for (int step_index = 1; step_index <= step_count; step_index++) {
+                float step_ratio = float(step_index) / float(step_count);
+                vec2 sample_draw_pixel = draw_pixel + direction * outline_size * step_ratio;
+                bool sample_inside =
+                    sample_draw_pixel.x >= 0.0 &&
+                    sample_draw_pixel.y >= 0.0 &&
+                    sample_draw_pixel.x < resolved_draw_size.x &&
+                    sample_draw_pixel.y < resolved_draw_size.y;
+                if (sample_inside) {
+                    vec2 sample_pixel = sample_draw_pixel / resolved_draw_size * region_size;
+                    vec2 safe_sample_pixel = clamp(sample_pixel, vec2(0.5), region_size - vec2(0.5));
+                    outline_alpha = max(
+                        outline_alpha,
+                        texture(TEXTURE, (atlas_region_pos + safe_sample_pixel) / atlas_size).a);
+                }
+            }
+        }
+    }
+
+    outline_alpha *= outline_tint.a * (1.0 - sampled_rgba.a);
+    vec4 result_rgba = vec4(outline_tint.rgb, outline_alpha);
+    result_rgba.rgb = mix(result_rgba.rgb, sampled_rgba.rgb, sampled_rgba.a);
+    result_rgba.a = sampled_rgba.a + outline_alpha;
+    COLOR = result_rgba * item_modulate;
+}
+
+
+//void light() {
+//	// Called for every pixel for every light affecting the CanvasItem.
+//	// Uncomment to replace the default light processing function with this one.
+//}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lvj6w"]
+resource_local_to_scene = true
+shader = SubResource("Shader_qelsa")
+shader_parameter/outline_width = 0.0
+shader_parameter/outline_tint = Color(1, 0.9254902, 0, 1)
+shader_parameter/atlas_region_pos = Vector2(0, 0)
+shader_parameter/atlas_region_size = Vector2(1, 1)
+shader_parameter/draw_size = Vector2(1, 1)
+
+[sub_resource type="Resource" id="Resource_6gp4q"]
+resource_local_to_scene = true
+script = ExtResource("11_iwqrp")
+entitySprite = ExtResource("10_cto7h")
+outlineShader = SubResource("ShaderMaterial_lvj6w")
+HFrames = 4
+entityAnimLibrary = ExtResource("9_dobui")
+scaleMod = 3.0
+outlineValue = 0.01
+metadata/_custom_type_script = "uid://b8j6wm22qw1ql"
+
+[sub_resource type="Shader" id="Shader_8n2dr"]
+resource_local_to_scene = true
+code = "shader_type canvas_item;
+render_mode unshaded;
+
+uniform float outline_width : hint_range(0.0, 32.0) = 4.0;
+uniform vec4 outline_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+
+// AtlasTexture region in atlas pixels. These values are explicit because
+// REGION_RECT is unavailable in vertex().
+uniform vec2 atlas_region_pos = vec2(0.0);
+uniform vec2 atlas_region_size = vec2(1.0);
+uniform vec2 draw_size = vec2(1.0);
+
+varying vec2 expanded_local_uv;
+varying vec4 item_modulate;
+
+vec2 resolved_region_size(vec2 atlas_size) {
+    return atlas_region_size.x > 1.0 && atlas_region_size.y > 1.0
+        ? atlas_region_size
+        : atlas_size;
+}
+
+void vertex() {
+    vec2 atlas_size = vec2(1.0) / TEXTURE_PIXEL_SIZE;
+    vec2 region_size = resolved_region_size(atlas_size);
+    vec2 region_uv_pos = atlas_region_pos / atlas_size;
+    vec2 region_uv_size = region_size / atlas_size;
+    // Atlas sprites supply region UVs rather than quad-local UVs.
+    expanded_local_uv = (UV - region_uv_pos) / region_uv_size;
+    item_modulate = COLOR;
+    VERTEX += (expanded_local_uv * 2.0 - 1.0) * outline_width;
+}
+
+void fragment() {
+    vec2 atlas_size = vec2(1.0) / TEXTURE_PIXEL_SIZE;
+    vec2 region_size = resolved_region_size(atlas_size);
+    vec2 resolved_draw_size = max(draw_size, vec2(1.0));
+    vec2 outline_size = vec2(outline_width);
+    vec2 expanded_draw_size = resolved_draw_size + outline_size * 2.0;
+
+    // Outline geometry and sampling use node-local draw pixels. Atlas pixels
+    // are only used at texture lookup, so differently sized sprites retain
+    // the same visual stroke width.
+    vec2 draw_pixel = expanded_local_uv * expanded_draw_size - outline_size;
+    bool inside_source =
+        draw_pixel.x >= 0.0 &&
+        draw_pixel.y >= 0.0 &&
+        draw_pixel.x < resolved_draw_size.x &&
+        draw_pixel.y < resolved_draw_size.y;
+
+    vec4 sampled_rgba = vec4(0.0);
+    if (inside_source) {
+        vec2 region_pixel = draw_pixel / resolved_draw_size * region_size;
+        vec2 safe_pixel = clamp(region_pixel, vec2(0.5), region_size - vec2(0.5));
+        sampled_rgba = texture(TEXTURE, (atlas_region_pos + safe_pixel) / atlas_size);
+    }
+
+    float outline_alpha = 0.0;
+    if (outline_width > 0.0) {
+        const int direction_count = 16;
+        const int step_count = 4;
+        for (int direction_index = 0; direction_index < direction_count; direction_index++) {
+            float angle = TAU * float(direction_index) / float(direction_count);
+            vec2 direction = vec2(cos(angle), sin(angle));
+            for (int step_index = 1; step_index <= step_count; step_index++) {
+                float step_ratio = float(step_index) / float(step_count);
+                vec2 sample_draw_pixel = draw_pixel + direction * outline_size * step_ratio;
+                bool sample_inside =
+                    sample_draw_pixel.x >= 0.0 &&
+                    sample_draw_pixel.y >= 0.0 &&
+                    sample_draw_pixel.x < resolved_draw_size.x &&
+                    sample_draw_pixel.y < resolved_draw_size.y;
+                if (sample_inside) {
+                    vec2 sample_pixel = sample_draw_pixel / resolved_draw_size * region_size;
+                    vec2 safe_sample_pixel = clamp(sample_pixel, vec2(0.5), region_size - vec2(0.5));
+                    outline_alpha = max(
+                        outline_alpha,
+                        texture(TEXTURE, (atlas_region_pos + safe_sample_pixel) / atlas_size).a);
+                }
+            }
+        }
+    }
+
+    outline_alpha *= outline_tint.a * (1.0 - sampled_rgba.a);
+    vec4 result_rgba = vec4(outline_tint.rgb, outline_alpha);
+    result_rgba.rgb = mix(result_rgba.rgb, sampled_rgba.rgb, sampled_rgba.a);
+    result_rgba.a = sampled_rgba.a + outline_alpha;
+    COLOR = result_rgba * item_modulate;
+}
+
+
+//void light() {
+//	// Called for every pixel for every light affecting the CanvasItem.
+//	// Uncomment to replace the default light processing function with this one.
+//}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_e7h4u"]
+resource_local_to_scene = true
+shader = SubResource("Shader_8n2dr")
+shader_parameter/outline_width = 0.0
+shader_parameter/outline_tint = Color(1, 0.9254902, 0, 1)
+shader_parameter/atlas_region_pos = Vector2(0, 0)
+shader_parameter/atlas_region_size = Vector2(1, 1)
+shader_parameter/draw_size = Vector2(1, 1)
+
+[sub_resource type="Resource" id="Resource_50d1v"]
+resource_local_to_scene = true
+script = ExtResource("11_iwqrp")
+entitySprite = ExtResource("10_cto7h")
+outlineShader = SubResource("ShaderMaterial_e7h4u")
+HFrames = 4
+entityAnimLibrary = ExtResource("9_dobui")
+scaleMod = 3.0
+outlineValue = 0.01
+metadata/_custom_type_script = "uid://b8j6wm22qw1ql"
+
+[sub_resource type="Shader" id="Shader_7upgb"]
+resource_local_to_scene = true
+code = "shader_type canvas_item;
+render_mode unshaded;
+
+uniform float outline_width : hint_range(0.0, 32.0) = 4.0;
+uniform vec4 outline_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+
+// AtlasTexture region in atlas pixels. These values are explicit because
+// REGION_RECT is unavailable in vertex().
+uniform vec2 atlas_region_pos = vec2(0.0);
+uniform vec2 atlas_region_size = vec2(1.0);
+uniform vec2 draw_size = vec2(1.0);
+
+varying vec2 expanded_local_uv;
+varying vec4 item_modulate;
+
+vec2 resolved_region_size(vec2 atlas_size) {
+    return atlas_region_size.x > 1.0 && atlas_region_size.y > 1.0
+        ? atlas_region_size
+        : atlas_size;
+}
+
+void vertex() {
+    vec2 atlas_size = vec2(1.0) / TEXTURE_PIXEL_SIZE;
+    vec2 region_size = resolved_region_size(atlas_size);
+    vec2 region_uv_pos = atlas_region_pos / atlas_size;
+    vec2 region_uv_size = region_size / atlas_size;
+    // Atlas sprites supply region UVs rather than quad-local UVs.
+    expanded_local_uv = (UV - region_uv_pos) / region_uv_size;
+    item_modulate = COLOR;
+    VERTEX += (expanded_local_uv * 2.0 - 1.0) * outline_width;
+}
+
+void fragment() {
+    vec2 atlas_size = vec2(1.0) / TEXTURE_PIXEL_SIZE;
+    vec2 region_size = resolved_region_size(atlas_size);
+    vec2 resolved_draw_size = max(draw_size, vec2(1.0));
+    vec2 outline_size = vec2(outline_width);
+    vec2 expanded_draw_size = resolved_draw_size + outline_size * 2.0;
+
+    // Outline geometry and sampling use node-local draw pixels. Atlas pixels
+    // are only used at texture lookup, so differently sized sprites retain
+    // the same visual stroke width.
+    vec2 draw_pixel = expanded_local_uv * expanded_draw_size - outline_size;
+    bool inside_source =
+        draw_pixel.x >= 0.0 &&
+        draw_pixel.y >= 0.0 &&
+        draw_pixel.x < resolved_draw_size.x &&
+        draw_pixel.y < resolved_draw_size.y;
+
+    vec4 sampled_rgba = vec4(0.0);
+    if (inside_source) {
+        vec2 region_pixel = draw_pixel / resolved_draw_size * region_size;
+        vec2 safe_pixel = clamp(region_pixel, vec2(0.5), region_size - vec2(0.5));
+        sampled_rgba = texture(TEXTURE, (atlas_region_pos + safe_pixel) / atlas_size);
+    }
+
+    float outline_alpha = 0.0;
+    if (outline_width > 0.0) {
+        const int direction_count = 16;
+        const int step_count = 4;
+        for (int direction_index = 0; direction_index < direction_count; direction_index++) {
+            float angle = TAU * float(direction_index) / float(direction_count);
+            vec2 direction = vec2(cos(angle), sin(angle));
+            for (int step_index = 1; step_index <= step_count; step_index++) {
+                float step_ratio = float(step_index) / float(step_count);
+                vec2 sample_draw_pixel = draw_pixel + direction * outline_size * step_ratio;
+                bool sample_inside =
+                    sample_draw_pixel.x >= 0.0 &&
+                    sample_draw_pixel.y >= 0.0 &&
+                    sample_draw_pixel.x < resolved_draw_size.x &&
+                    sample_draw_pixel.y < resolved_draw_size.y;
+                if (sample_inside) {
+                    vec2 sample_pixel = sample_draw_pixel / resolved_draw_size * region_size;
+                    vec2 safe_sample_pixel = clamp(sample_pixel, vec2(0.5), region_size - vec2(0.5));
+                    outline_alpha = max(
+                        outline_alpha,
+                        texture(TEXTURE, (atlas_region_pos + safe_sample_pixel) / atlas_size).a);
+                }
+            }
+        }
+    }
+
+    outline_alpha *= outline_tint.a * (1.0 - sampled_rgba.a);
+    vec4 result_rgba = vec4(outline_tint.rgb, outline_alpha);
+    result_rgba.rgb = mix(result_rgba.rgb, sampled_rgba.rgb, sampled_rgba.a);
+    result_rgba.a = sampled_rgba.a + outline_alpha;
+    COLOR = result_rgba * item_modulate;
+}
+
+
+//void light() {
+//	// Called for every pixel for every light affecting the CanvasItem.
+//	// Uncomment to replace the default light processing function with this one.
+//}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mkhnl"]
+resource_local_to_scene = true
+shader = SubResource("Shader_7upgb")
+shader_parameter/outline_width = 0.0
+shader_parameter/outline_tint = Color(1, 0.9254902, 0, 1)
+shader_parameter/atlas_region_pos = Vector2(0, 0)
+shader_parameter/atlas_region_size = Vector2(1, 1)
+shader_parameter/draw_size = Vector2(1, 1)
+
+[sub_resource type="Resource" id="Resource_lwjwq"]
+resource_local_to_scene = true
+script = ExtResource("11_iwqrp")
+entitySprite = ExtResource("10_cto7h")
+outlineShader = SubResource("ShaderMaterial_mkhnl")
+HFrames = 4
+entityAnimLibrary = ExtResource("9_dobui")
+scaleMod = 3.0
+outlineValue = 0.01
+metadata/_custom_type_script = "uid://b8j6wm22qw1ql"
+
+[sub_resource type="Shader" id="Shader_oda8v"]
+resource_local_to_scene = true
+code = "shader_type canvas_item;
+render_mode unshaded;
+
+uniform float outline_width : hint_range(0.0, 32.0) = 4.0;
+uniform vec4 outline_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+
+// AtlasTexture region in atlas pixels. These values are explicit because
+// REGION_RECT is unavailable in vertex().
+uniform vec2 atlas_region_pos = vec2(0.0);
+uniform vec2 atlas_region_size = vec2(1.0);
+uniform vec2 draw_size = vec2(1.0);
+
+varying vec2 expanded_local_uv;
+varying vec4 item_modulate;
+
+vec2 resolved_region_size(vec2 atlas_size) {
+    return atlas_region_size.x > 1.0 && atlas_region_size.y > 1.0
+        ? atlas_region_size
+        : atlas_size;
+}
+
+void vertex() {
+    vec2 atlas_size = vec2(1.0) / TEXTURE_PIXEL_SIZE;
+    vec2 region_size = resolved_region_size(atlas_size);
+    vec2 region_uv_pos = atlas_region_pos / atlas_size;
+    vec2 region_uv_size = region_size / atlas_size;
+    // Atlas sprites supply region UVs rather than quad-local UVs.
+    expanded_local_uv = (UV - region_uv_pos) / region_uv_size;
+    item_modulate = COLOR;
+    VERTEX += (expanded_local_uv * 2.0 - 1.0) * outline_width;
+}
+
+void fragment() {
+    vec2 atlas_size = vec2(1.0) / TEXTURE_PIXEL_SIZE;
+    vec2 region_size = resolved_region_size(atlas_size);
+    vec2 resolved_draw_size = max(draw_size, vec2(1.0));
+    vec2 outline_size = vec2(outline_width);
+    vec2 expanded_draw_size = resolved_draw_size + outline_size * 2.0;
+
+    // Outline geometry and sampling use node-local draw pixels. Atlas pixels
+    // are only used at texture lookup, so differently sized sprites retain
+    // the same visual stroke width.
+    vec2 draw_pixel = expanded_local_uv * expanded_draw_size - outline_size;
+    bool inside_source =
+        draw_pixel.x >= 0.0 &&
+        draw_pixel.y >= 0.0 &&
+        draw_pixel.x < resolved_draw_size.x &&
+        draw_pixel.y < resolved_draw_size.y;
+
+    vec4 sampled_rgba = vec4(0.0);
+    if (inside_source) {
+        vec2 region_pixel = draw_pixel / resolved_draw_size * region_size;
+        vec2 safe_pixel = clamp(region_pixel, vec2(0.5), region_size - vec2(0.5));
+        sampled_rgba = texture(TEXTURE, (atlas_region_pos + safe_pixel) / atlas_size);
+    }
+
+    float outline_alpha = 0.0;
+    if (outline_width > 0.0) {
+        const int direction_count = 16;
+        const int step_count = 4;
+        for (int direction_index = 0; direction_index < direction_count; direction_index++) {
+            float angle = TAU * float(direction_index) / float(direction_count);
+            vec2 direction = vec2(cos(angle), sin(angle));
+            for (int step_index = 1; step_index <= step_count; step_index++) {
+                float step_ratio = float(step_index) / float(step_count);
+                vec2 sample_draw_pixel = draw_pixel + direction * outline_size * step_ratio;
+                bool sample_inside =
+                    sample_draw_pixel.x >= 0.0 &&
+                    sample_draw_pixel.y >= 0.0 &&
+                    sample_draw_pixel.x < resolved_draw_size.x &&
+                    sample_draw_pixel.y < resolved_draw_size.y;
+                if (sample_inside) {
+                    vec2 sample_pixel = sample_draw_pixel / resolved_draw_size * region_size;
+                    vec2 safe_sample_pixel = clamp(sample_pixel, vec2(0.5), region_size - vec2(0.5));
+                    outline_alpha = max(
+                        outline_alpha,
+                        texture(TEXTURE, (atlas_region_pos + safe_sample_pixel) / atlas_size).a);
+                }
+            }
+        }
+    }
+
+    outline_alpha *= outline_tint.a * (1.0 - sampled_rgba.a);
+    vec4 result_rgba = vec4(outline_tint.rgb, outline_alpha);
+    result_rgba.rgb = mix(result_rgba.rgb, sampled_rgba.rgb, sampled_rgba.a);
+    result_rgba.a = sampled_rgba.a + outline_alpha;
+    COLOR = result_rgba * item_modulate;
+}
+
+
+//void light() {
+//	// Called for every pixel for every light affecting the CanvasItem.
+//	// Uncomment to replace the default light processing function with this one.
+//}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ofpcc"]
+resource_local_to_scene = true
+shader = SubResource("Shader_oda8v")
+shader_parameter/outline_width = 0.0
+shader_parameter/outline_tint = Color(1, 0.9254902, 0, 1)
+shader_parameter/atlas_region_pos = Vector2(0, 0)
+shader_parameter/atlas_region_size = Vector2(1, 1)
+shader_parameter/draw_size = Vector2(1, 1)
+
+[sub_resource type="Resource" id="Resource_lvtyt"]
+resource_local_to_scene = true
+script = ExtResource("11_iwqrp")
+entitySprite = ExtResource("10_cto7h")
+outlineShader = SubResource("ShaderMaterial_ofpcc")
+HFrames = 4
+entityAnimLibrary = ExtResource("9_dobui")
+scaleMod = 3.0
+outlineValue = 0.01
+metadata/_custom_type_script = "uid://b8j6wm22qw1ql"
+
+[sub_resource type="Shader" id="Shader_6cw3q"]
+resource_local_to_scene = true
+code = "shader_type canvas_item;
+render_mode unshaded;
+
+uniform float outline_width : hint_range(0.0, 32.0) = 4.0;
+uniform vec4 outline_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+
+// AtlasTexture region in atlas pixels. These values are explicit because
+// REGION_RECT is unavailable in vertex().
+uniform vec2 atlas_region_pos = vec2(0.0);
+uniform vec2 atlas_region_size = vec2(1.0);
+uniform vec2 draw_size = vec2(1.0);
+
+varying vec2 expanded_local_uv;
+varying vec4 item_modulate;
+
+vec2 resolved_region_size(vec2 atlas_size) {
+    return atlas_region_size.x > 1.0 && atlas_region_size.y > 1.0
+        ? atlas_region_size
+        : atlas_size;
+}
+
+void vertex() {
+    vec2 atlas_size = vec2(1.0) / TEXTURE_PIXEL_SIZE;
+    vec2 region_size = resolved_region_size(atlas_size);
+    vec2 region_uv_pos = atlas_region_pos / atlas_size;
+    vec2 region_uv_size = region_size / atlas_size;
+    // Atlas sprites supply region UVs rather than quad-local UVs.
+    expanded_local_uv = (UV - region_uv_pos) / region_uv_size;
+    item_modulate = COLOR;
+    VERTEX += (expanded_local_uv * 2.0 - 1.0) * outline_width;
+}
+
+void fragment() {
+    vec2 atlas_size = vec2(1.0) / TEXTURE_PIXEL_SIZE;
+    vec2 region_size = resolved_region_size(atlas_size);
+    vec2 resolved_draw_size = max(draw_size, vec2(1.0));
+    vec2 outline_size = vec2(outline_width);
+    vec2 expanded_draw_size = resolved_draw_size + outline_size * 2.0;
+
+    // Outline geometry and sampling use node-local draw pixels. Atlas pixels
+    // are only used at texture lookup, so differently sized sprites retain
+    // the same visual stroke width.
+    vec2 draw_pixel = expanded_local_uv * expanded_draw_size - outline_size;
+    bool inside_source =
+        draw_pixel.x >= 0.0 &&
+        draw_pixel.y >= 0.0 &&
+        draw_pixel.x < resolved_draw_size.x &&
+        draw_pixel.y < resolved_draw_size.y;
+
+    vec4 sampled_rgba = vec4(0.0);
+    if (inside_source) {
+        vec2 region_pixel = draw_pixel / resolved_draw_size * region_size;
+        vec2 safe_pixel = clamp(region_pixel, vec2(0.5), region_size - vec2(0.5));
+        sampled_rgba = texture(TEXTURE, (atlas_region_pos + safe_pixel) / atlas_size);
+    }
+
+    float outline_alpha = 0.0;
+    if (outline_width > 0.0) {
+        const int direction_count = 16;
+        const int step_count = 4;
+        for (int direction_index = 0; direction_index < direction_count; direction_index++) {
+            float angle = TAU * float(direction_index) / float(direction_count);
+            vec2 direction = vec2(cos(angle), sin(angle));
+            for (int step_index = 1; step_index <= step_count; step_index++) {
+                float step_ratio = float(step_index) / float(step_count);
+                vec2 sample_draw_pixel = draw_pixel + direction * outline_size * step_ratio;
+                bool sample_inside =
+                    sample_draw_pixel.x >= 0.0 &&
+                    sample_draw_pixel.y >= 0.0 &&
+                    sample_draw_pixel.x < resolved_draw_size.x &&
+                    sample_draw_pixel.y < resolved_draw_size.y;
+                if (sample_inside) {
+                    vec2 sample_pixel = sample_draw_pixel / resolved_draw_size * region_size;
+                    vec2 safe_sample_pixel = clamp(sample_pixel, vec2(0.5), region_size - vec2(0.5));
+                    outline_alpha = max(
+                        outline_alpha,
+                        texture(TEXTURE, (atlas_region_pos + safe_sample_pixel) / atlas_size).a);
+                }
+            }
+        }
+    }
+
+    outline_alpha *= outline_tint.a * (1.0 - sampled_rgba.a);
+    vec4 result_rgba = vec4(outline_tint.rgb, outline_alpha);
+    result_rgba.rgb = mix(result_rgba.rgb, sampled_rgba.rgb, sampled_rgba.a);
+    result_rgba.a = sampled_rgba.a + outline_alpha;
+    COLOR = result_rgba * item_modulate;
+}
+
+
+//void light() {
+//	// Called for every pixel for every light affecting the CanvasItem.
+//	// Uncomment to replace the default light processing function with this one.
+//}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_17g6q"]
+resource_local_to_scene = true
+shader = SubResource("Shader_6cw3q")
+shader_parameter/outline_width = 0.0
+shader_parameter/outline_tint = Color(1, 0.9254902, 0, 1)
+shader_parameter/atlas_region_pos = Vector2(0, 0)
+shader_parameter/atlas_region_size = Vector2(1, 1)
+shader_parameter/draw_size = Vector2(1, 1)
+
+[sub_resource type="Resource" id="Resource_bt3rb"]
+resource_local_to_scene = true
+script = ExtResource("11_iwqrp")
+entitySprite = ExtResource("10_cto7h")
+outlineShader = SubResource("ShaderMaterial_17g6q")
+HFrames = 4
+entityAnimLibrary = ExtResource("9_dobui")
+scaleMod = 3.0
+outlineValue = 0.01
+metadata/_custom_type_script = "uid://b8j6wm22qw1ql"
+
+[sub_resource type="Shader" id="Shader_l5ahp"]
+resource_local_to_scene = true
+code = "shader_type canvas_item;
+render_mode unshaded;
+
+uniform float outline_width : hint_range(0.0, 32.0) = 4.0;
+uniform vec4 outline_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+
+// AtlasTexture region in atlas pixels. These values are explicit because
+// REGION_RECT is unavailable in vertex().
+uniform vec2 atlas_region_pos = vec2(0.0);
+uniform vec2 atlas_region_size = vec2(1.0);
+uniform vec2 draw_size = vec2(1.0);
+
+varying vec2 expanded_local_uv;
+varying vec4 item_modulate;
+
+vec2 resolved_region_size(vec2 atlas_size) {
+    return atlas_region_size.x > 1.0 && atlas_region_size.y > 1.0
+        ? atlas_region_size
+        : atlas_size;
+}
+
+void vertex() {
+    vec2 atlas_size = vec2(1.0) / TEXTURE_PIXEL_SIZE;
+    vec2 region_size = resolved_region_size(atlas_size);
+    vec2 region_uv_pos = atlas_region_pos / atlas_size;
+    vec2 region_uv_size = region_size / atlas_size;
+    // Atlas sprites supply region UVs rather than quad-local UVs.
+    expanded_local_uv = (UV - region_uv_pos) / region_uv_size;
+    item_modulate = COLOR;
+    VERTEX += (expanded_local_uv * 2.0 - 1.0) * outline_width;
+}
+
+void fragment() {
+    vec2 atlas_size = vec2(1.0) / TEXTURE_PIXEL_SIZE;
+    vec2 region_size = resolved_region_size(atlas_size);
+    vec2 resolved_draw_size = max(draw_size, vec2(1.0));
+    vec2 outline_size = vec2(outline_width);
+    vec2 expanded_draw_size = resolved_draw_size + outline_size * 2.0;
+
+    // Outline geometry and sampling use node-local draw pixels. Atlas pixels
+    // are only used at texture lookup, so differently sized sprites retain
+    // the same visual stroke width.
+    vec2 draw_pixel = expanded_local_uv * expanded_draw_size - outline_size;
+    bool inside_source =
+        draw_pixel.x >= 0.0 &&
+        draw_pixel.y >= 0.0 &&
+        draw_pixel.x < resolved_draw_size.x &&
+        draw_pixel.y < resolved_draw_size.y;
+
+    vec4 sampled_rgba = vec4(0.0);
+    if (inside_source) {
+        vec2 region_pixel = draw_pixel / resolved_draw_size * region_size;
+        vec2 safe_pixel = clamp(region_pixel, vec2(0.5), region_size - vec2(0.5));
+        sampled_rgba = texture(TEXTURE, (atlas_region_pos + safe_pixel) / atlas_size);
+    }
+
+    float outline_alpha = 0.0;
+    if (outline_width > 0.0) {
+        const int direction_count = 16;
+        const int step_count = 4;
+        for (int direction_index = 0; direction_index < direction_count; direction_index++) {
+            float angle = TAU * float(direction_index) / float(direction_count);
+            vec2 direction = vec2(cos(angle), sin(angle));
+            for (int step_index = 1; step_index <= step_count; step_index++) {
+                float step_ratio = float(step_index) / float(step_count);
+                vec2 sample_draw_pixel = draw_pixel + direction * outline_size * step_ratio;
+                bool sample_inside =
+                    sample_draw_pixel.x >= 0.0 &&
+                    sample_draw_pixel.y >= 0.0 &&
+                    sample_draw_pixel.x < resolved_draw_size.x &&
+                    sample_draw_pixel.y < resolved_draw_size.y;
+                if (sample_inside) {
+                    vec2 sample_pixel = sample_draw_pixel / resolved_draw_size * region_size;
+                    vec2 safe_sample_pixel = clamp(sample_pixel, vec2(0.5), region_size - vec2(0.5));
+                    outline_alpha = max(
+                        outline_alpha,
+                        texture(TEXTURE, (atlas_region_pos + safe_sample_pixel) / atlas_size).a);
+                }
+            }
+        }
+    }
+
+    outline_alpha *= outline_tint.a * (1.0 - sampled_rgba.a);
+    vec4 result_rgba = vec4(outline_tint.rgb, outline_alpha);
+    result_rgba.rgb = mix(result_rgba.rgb, sampled_rgba.rgb, sampled_rgba.a);
+    result_rgba.a = sampled_rgba.a + outline_alpha;
+    COLOR = result_rgba * item_modulate;
+}
+
+
+//void light() {
+//	// Called for every pixel for every light affecting the CanvasItem.
+//	// Uncomment to replace the default light processing function with this one.
+//}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dyc6s"]
+resource_local_to_scene = true
+shader = SubResource("Shader_l5ahp")
+shader_parameter/outline_width = 0.0
+shader_parameter/outline_tint = Color(1, 0.9254902, 0, 1)
+shader_parameter/atlas_region_pos = Vector2(0, 0)
+shader_parameter/atlas_region_size = Vector2(1, 1)
+shader_parameter/draw_size = Vector2(1, 1)
+
+[sub_resource type="Resource" id="Resource_y8p08"]
+resource_local_to_scene = true
+script = ExtResource("11_iwqrp")
+entitySprite = ExtResource("10_cto7h")
+outlineShader = SubResource("ShaderMaterial_dyc6s")
+HFrames = 4
+entityAnimLibrary = ExtResource("9_dobui")
+scaleMod = 3.0
+outlineValue = 0.01
+metadata/_custom_type_script = "uid://b8j6wm22qw1ql"
+
+[sub_resource type="Shader" id="Shader_gobab"]
+resource_local_to_scene = true
+code = "shader_type canvas_item;
+render_mode unshaded;
+
+uniform float outline_width : hint_range(0.0, 32.0) = 4.0;
+uniform vec4 outline_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+
+// AtlasTexture region in atlas pixels. These values are explicit because
+// REGION_RECT is unavailable in vertex().
+uniform vec2 atlas_region_pos = vec2(0.0);
+uniform vec2 atlas_region_size = vec2(1.0);
+uniform vec2 draw_size = vec2(1.0);
+
+varying vec2 expanded_local_uv;
+varying vec4 item_modulate;
+
+vec2 resolved_region_size(vec2 atlas_size) {
+    return atlas_region_size.x > 1.0 && atlas_region_size.y > 1.0
+        ? atlas_region_size
+        : atlas_size;
+}
+
+void vertex() {
+    vec2 atlas_size = vec2(1.0) / TEXTURE_PIXEL_SIZE;
+    vec2 region_size = resolved_region_size(atlas_size);
+    vec2 region_uv_pos = atlas_region_pos / atlas_size;
+    vec2 region_uv_size = region_size / atlas_size;
+    // Atlas sprites supply region UVs rather than quad-local UVs.
+    expanded_local_uv = (UV - region_uv_pos) / region_uv_size;
+    item_modulate = COLOR;
+    VERTEX += (expanded_local_uv * 2.0 - 1.0) * outline_width;
+}
+
+void fragment() {
+    vec2 atlas_size = vec2(1.0) / TEXTURE_PIXEL_SIZE;
+    vec2 region_size = resolved_region_size(atlas_size);
+    vec2 resolved_draw_size = max(draw_size, vec2(1.0));
+    vec2 outline_size = vec2(outline_width);
+    vec2 expanded_draw_size = resolved_draw_size + outline_size * 2.0;
+
+    // Outline geometry and sampling use node-local draw pixels. Atlas pixels
+    // are only used at texture lookup, so differently sized sprites retain
+    // the same visual stroke width.
+    vec2 draw_pixel = expanded_local_uv * expanded_draw_size - outline_size;
+    bool inside_source =
+        draw_pixel.x >= 0.0 &&
+        draw_pixel.y >= 0.0 &&
+        draw_pixel.x < resolved_draw_size.x &&
+        draw_pixel.y < resolved_draw_size.y;
+
+    vec4 sampled_rgba = vec4(0.0);
+    if (inside_source) {
+        vec2 region_pixel = draw_pixel / resolved_draw_size * region_size;
+        vec2 safe_pixel = clamp(region_pixel, vec2(0.5), region_size - vec2(0.5));
+        sampled_rgba = texture(TEXTURE, (atlas_region_pos + safe_pixel) / atlas_size);
+    }
+
+    float outline_alpha = 0.0;
+    if (outline_width > 0.0) {
+        const int direction_count = 16;
+        const int step_count = 4;
+        for (int direction_index = 0; direction_index < direction_count; direction_index++) {
+            float angle = TAU * float(direction_index) / float(direction_count);
+            vec2 direction = vec2(cos(angle), sin(angle));
+            for (int step_index = 1; step_index <= step_count; step_index++) {
+                float step_ratio = float(step_index) / float(step_count);
+                vec2 sample_draw_pixel = draw_pixel + direction * outline_size * step_ratio;
+                bool sample_inside =
+                    sample_draw_pixel.x >= 0.0 &&
+                    sample_draw_pixel.y >= 0.0 &&
+                    sample_draw_pixel.x < resolved_draw_size.x &&
+                    sample_draw_pixel.y < resolved_draw_size.y;
+                if (sample_inside) {
+                    vec2 sample_pixel = sample_draw_pixel / resolved_draw_size * region_size;
+                    vec2 safe_sample_pixel = clamp(sample_pixel, vec2(0.5), region_size - vec2(0.5));
+                    outline_alpha = max(
+                        outline_alpha,
+                        texture(TEXTURE, (atlas_region_pos + safe_sample_pixel) / atlas_size).a);
+                }
+            }
+        }
+    }
+
+    outline_alpha *= outline_tint.a * (1.0 - sampled_rgba.a);
+    vec4 result_rgba = vec4(outline_tint.rgb, outline_alpha);
+    result_rgba.rgb = mix(result_rgba.rgb, sampled_rgba.rgb, sampled_rgba.a);
+    result_rgba.a = sampled_rgba.a + outline_alpha;
+    COLOR = result_rgba * item_modulate;
+}
+
+
+//void light() {
+//	// Called for every pixel for every light affecting the CanvasItem.
+//	// Uncomment to replace the default light processing function with this one.
+//}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wfnrf"]
+resource_local_to_scene = true
+shader = SubResource("Shader_gobab")
+shader_parameter/outline_width = 0.0
+shader_parameter/outline_tint = Color(1, 0.9254902, 0, 1)
+shader_parameter/atlas_region_pos = Vector2(0, 0)
+shader_parameter/atlas_region_size = Vector2(1, 1)
+shader_parameter/draw_size = Vector2(1, 1)
+
+[sub_resource type="Resource" id="Resource_j5nmb"]
+resource_local_to_scene = true
+script = ExtResource("11_iwqrp")
+entitySprite = ExtResource("10_cto7h")
+outlineShader = SubResource("ShaderMaterial_wfnrf")
+HFrames = 4
+entityAnimLibrary = ExtResource("9_dobui")
+scaleMod = 3.0
+outlineValue = 0.01
+metadata/_custom_type_script = "uid://b8j6wm22qw1ql"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dhdb4"]
+shader = ExtResource("15_62tjo")
+shader_parameter/Line_Smoothness = 0.10000000149012
+shader_parameter/Line_Width = 0.20000000298023
+shader_parameter/Brightness = 8.11
+shader_parameter/Rotation_deg = 30.0
+shader_parameter/Distortion = 1.8
+shader_parameter/Speed = 0.905
+shader_parameter/Position = 0.0
+shader_parameter/Position_Min = 0.25
+shader_parameter/Position_Max = 0.5
+shader_parameter/Alpha = 1.0
+
+[sub_resource type="Gradient" id="Gradient_ceflc"]
+offsets = PackedFloat32Array(0.0042643924, 0.5074627, 1)
+colors = PackedColorArray(0.9529412, 0.39215687, 1, 1, 0, 0, 0.5647059, 1, 0.22745098, 0.98039216, 0.09411765, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_qelsa"]
+gradient = SubResource("Gradient_ceflc")
+
+[node name="CombatScene" type="Node2D" unique_id=327927365]
+
+[node name="HandManager" type="Node2D" parent="." unique_id=917613535 node_paths=PackedStringArray("handCurve")]
+position = Vector2(364, 389)
+script = ExtResource("1_ohwxf")
+deck = Array[PackedScene]([ExtResource("2_blj0x"), ExtResource("2_blj0x"), ExtResource("2_blj0x"), ExtResource("2_blj0x"), ExtResource("2_blj0x"), ExtResource("2_blj0x"), ExtResource("2_blj0x"), ExtResource("2_blj0x"), ExtResource("2_blj0x"), ExtResource("3_6r8bj"), ExtResource("3_6r8bj"), ExtResource("3_6r8bj"), ExtResource("3_6r8bj"), ExtResource("3_6r8bj"), ExtResource("3_6r8bj"), ExtResource("3_6r8bj"), ExtResource("4_da1ml"), ExtResource("4_da1ml"), ExtResource("4_da1ml"), ExtResource("4_da1ml"), ExtResource("4_da1ml"), ExtResource("4_da1ml"), ExtResource("4_da1ml"), ExtResource("4_da1ml"), ExtResource("4_da1ml"), ExtResource("4_da1ml"), ExtResource("4_da1ml")])
+handCurve = NodePath("Path2D")
+
+[node name="HandOriginObject" type="Marker2D" parent="HandManager" unique_id=1800971722]
+position = Vector2(2, -107)
+
+[node name="Path2D" type="Path2D" parent="HandManager" unique_id=1416707676]
+position = Vector2(2, -175)
+scale = Vector2(1, 1.2618506)
+curve = SubResource("Curve2D_2kxp8")
+
+[node name="HandHoverObject" type="Marker2D" parent="HandManager" unique_id=596894531]
+position = Vector2(2, 98)
+
+[node name="HandHoverArea" type="Area2D" parent="HandManager" unique_id=208707325 node_paths=PackedStringArray("handPath", "originMarker", "hoverMarker")]
+position = Vector2(0, 86)
+script = ExtResource("5_lef5q")
+handPath = NodePath("../Path2D")
+originMarker = NodePath("../HandOriginObject")
+hoverMarker = NodePath("../HandHoverObject")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HandManager/HandHoverArea" unique_id=1188315700]
+position = Vector2(593, 478)
+shape = SubResource("RectangleShape2D_al6tu")
+
+[node name="PlayArea" type="Area2D" parent="." unique_id=228315007 node_paths=PackedStringArray("topMarker", "cancelButton", "confirmButton")]
+position = Vector2(160, 290)
+script = ExtResource("6_aepks")
+topMarker = NodePath("TopMarker")
+cancelButton = NodePath("CancelButton")
+confirmButton = NodePath("ConfirmButton")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="PlayArea" unique_id=794829174]
+polygon = PackedVector2Array(-134, -212, -134, 212, 146, 212, 146, -212)
+
+[node name="Polygon2D" type="Polygon2D" parent="PlayArea" unique_id=212126018]
+position = Vector2(2, 4)
+scale = Vector2(1.2, 1.2)
+color = Color(0.2627451, 0.5882353, 0.21176471, 0.49019608)
+polygon = PackedVector2Array(-134, -212, -134, 212, 146, 212, 146, -212)
+
+[node name="TopMarker" type="Marker2D" parent="PlayArea" unique_id=648755179]
+position = Vector2(0, -238)
+
+[node name="CancelButton" type="Button" parent="PlayArea" unique_id=1387471525]
+offset_left = 115.0
+offset_top = 263.0
+offset_right = 328.0
+offset_bottom = 363.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 64
+text = "Cancel"
+
+[node name="ConfirmButton" type="Button" parent="PlayArea" unique_id=352865929]
+offset_left = -160.0
+offset_top = 262.0
+offset_right = 102.345
+offset_bottom = 362.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 64
+text = "Confirm"
+
+[node name="TargetChoiceManager" type="Node2D" parent="." unique_id=878101280]
+script = ExtResource("7_ff51q")
+eligibleEnemyTargetColor = Color(1, 0.14509805, 0, 1)
+eligibleAllyTargetColor = Color(0, 0.8980392, 0, 1)
+selectedTargetColor = Color(0.9098039, 0.7647059, 0, 1)
+
+[node name="TargetArea" parent="TargetChoiceManager" unique_id=777550672 instance=ExtResource("8_gcf8m")]
+position = Vector2(1175, 300)
+isEnemy = false
+isFriendly = true
+entityData = SubResource("Resource_dhdb4")
+
+[node name="TargetArea2" parent="TargetChoiceManager" unique_id=242143367 instance=ExtResource("8_gcf8m")]
+position = Vector2(882, 300)
+isEnemy = false
+isFriendly = true
+entityData = SubResource("Resource_6gp4q")
+
+[node name="TargetArea3" parent="TargetChoiceManager" unique_id=767746064 instance=ExtResource("8_gcf8m")]
+position = Vector2(1464, 300)
+isEnemy = false
+isFriendly = true
+entityData = SubResource("Resource_50d1v")
+
+[node name="TargetArea4" parent="TargetChoiceManager" unique_id=2023223003 instance=ExtResource("8_gcf8m")]
+position = Vector2(1736, 300)
+isEnemy = false
+isFriendly = true
+entityData = SubResource("Resource_lwjwq")
+
+[node name="TargetArea5" parent="TargetChoiceManager" unique_id=1714019113 instance=ExtResource("8_gcf8m")]
+position = Vector2(1175, 101)
+entityData = SubResource("Resource_lvtyt")
+
+[node name="TargetArea6" parent="TargetChoiceManager" unique_id=497578296 instance=ExtResource("8_gcf8m")]
+position = Vector2(882, 101)
+entityData = SubResource("Resource_bt3rb")
+
+[node name="TargetArea7" parent="TargetChoiceManager" unique_id=1478674965 instance=ExtResource("8_gcf8m")]
+position = Vector2(1464, 101)
+entityData = SubResource("Resource_y8p08")
+
+[node name="TargetArea8" parent="TargetChoiceManager" unique_id=383260901 instance=ExtResource("8_gcf8m")]
+position = Vector2(1736, 101)
+entityData = SubResource("Resource_j5nmb")
+
+[node name="GlobalGameManager" type="Node" parent="." unique_id=1453746817]
+script = ExtResource("12_36hrl")
+
+[node name="GlobalGameData" type="Node" parent="." unique_id=210385706]
+script = ExtResource("13_tvfrr")
+
+[node name="#1TransparentIcons" type="Sprite2D" parent="." unique_id=785995228]
+self_modulate = Color(4.7841144, 4.7841144, 0.4670901, 1)
+clip_children = 2
+texture_filter = 1
+position = Vector2(405, 119)
+scale = Vector2(3, 3)
+texture = ExtResource("14_ebgdu")
+hframes = 16
+vframes = 27
+frame = 207
+
+[node name="Sprite2D" type="Sprite2D" parent="#1TransparentIcons" unique_id=1807405130]
+material = SubResource("ShaderMaterial_dhdb4")
+position = Vector2(-0.25, -1)
+scale = Vector2(0.28906253, 0.40624994)
+texture = SubResource("GradientTexture2D_qelsa")
+
+[connection signal="mouse_entered" from="HandManager/HandHoverArea" to="HandManager/HandHoverArea" method="OnMouseEntered"]
+[connection signal="mouse_exited" from="HandManager/HandHoverArea" to="HandManager/HandHoverArea" method="OnMouseExit"]
+[connection signal="CardChoosingTargets" from="PlayArea" to="TargetChoiceManager" method="HighlightAvailableTargets"]
+[connection signal="CardLeftZone" from="PlayArea" to="TargetChoiceManager" method="UnhighlightAvailableTargets"]
+[connection signal="PotentialCardInArea" from="PlayArea" to="HandManager" method="DisplaceCardFromHand"]
+[connection signal="body_entered" from="PlayArea" to="PlayArea" method="CheckCardForPlayable"]
+[connection signal="body_exited" from="PlayArea" to="PlayArea" method="CheckCardExit"]
+[connection signal="mouse_entered" from="PlayArea" to="PlayArea" method="OnMouseEnter"]
+[connection signal="mouse_exited" from="PlayArea" to="PlayArea" method="OnMouseExit"]
+[connection signal="button_up" from="PlayArea/CancelButton" to="HandManager" method="AddDisplacedCardsBackToHand"]
+[connection signal="button_up" from="PlayArea/CancelButton" to="PlayArea" method="ResetArea"]

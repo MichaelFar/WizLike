@@ -17,6 +17,7 @@ public partial class TargetArea : Area2D
 	[Export]public EntityData entityData;
 	[Export]public AnimationPlayer animationPlayer;
 	[Export]public EntityComponentManager entityComponentParent;
+	[Export]public SubViewport spriteSubViewport;
 	private float outlineValue;
 
 	private string idleAnimName = "";
@@ -36,6 +37,8 @@ public partial class TargetArea : Area2D
 		targetSprite.Texture = entityData.entitySprite;
 		targetSprite.Material = entityData.outlineShader;
 		targetSprite.Scale = new Vector2(entityData.scaleMod, entityData.scaleMod);
+		spriteSubViewport.Size *= new Vector2I((int)entityData.scaleMod,(int)entityData.scaleMod);
+		targetSprite.Position = (Vector2)spriteSubViewport.Size / 2.0f;
 		outlineValue = entityData.outlineValue;
 		EntityHealthStateManager health_manager= entityComponentParent.GetComponent<EntityHealthStateManager>() as EntityHealthStateManager;
 		if(health_manager != null)

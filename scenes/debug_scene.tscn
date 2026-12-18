@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://62jljwevw0l4"]
+
+[ext_resource type="PackedScene" uid="uid://0cgd7djnvlk7" path="res://scenes/combat_scene.tscn" id="1_3e1qr"]
+[ext_resource type="Shader" uid="uid://lf818wmb3j7i" path="res://shaders/Background.gdshader" id="1_n1i7m"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3e1qr"]
+shader = ExtResource("1_n1i7m")
+shader_parameter/u_speed = 0.06
+shader_parameter/u_color_low = Color(0.7176471, 0.22745098, 0.94509804, 1)
+shader_parameter/u_color_mid_red = Color(0.047058824, 0.11764706, 0.3019608, 1)
+shader_parameter/u_color_high = Color(1.1649537, 1.1649537, 0.022229921, 1)
+
+[sub_resource type="Gradient" id="Gradient_n1i7m"]
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_vmguv"]
+gradient = SubResource("Gradient_n1i7m")
+
+[node name="DebugScene" type="Node2D" unique_id=511930006]
+
+[node name="Background" type="Sprite2D" parent="." unique_id=345408412]
+material = SubResource("ShaderMaterial_3e1qr")
+position = Vector2(965.5, 579.5)
+scale = Vector2(30.171873, 18.484379)
+texture = SubResource("GradientTexture2D_vmguv")
+
+[node name="CombatScene" parent="." unique_id=327927365 instance=ExtResource("1_3e1qr")]

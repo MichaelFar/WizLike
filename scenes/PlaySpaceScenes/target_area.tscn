@@ -8,6 +8,90 @@
 [ext_resource type="Script" uid="uid://bqs6h4km2c7fx" path="res://scripts/EntityHealthStateManager.cs" id="6_ba1v1"]
 [ext_resource type="Script" uid="uid://b3vxrelv1xk5n" path="res://scripts/EntityComponentManager.cs" id="6_rois0"]
 
+[sub_resource type="Shader" id="Shader_fmp0w"]
+code = "shader_type canvas_item;
+
+
+
+uniform float burst_progress : hint_range(0.0, 1.0) = 0.0; // animate 0 → 1
+
+uniform float spread_strength : hint_range(0.0, 2.0) = 1.0; // how far pixels fly out
+
+uniform float distortion_strength : hint_range(0.0, 0.2) = 0.05; // wavy distortion
+
+uniform float fade_start : hint_range(0.0, 1.0) = 0.7; // when to start fading alpha
+
+
+
+void fragment() {
+
+	// Center UVs
+
+	vec2 centered_uv = UV - vec2(0.5);
+
+
+
+	// Direction from center
+
+	vec2 dir = normalize(centered_uv);
+
+
+
+	// Distance from center
+
+	float dist = length(centered_uv);
+
+
+
+	// Push pixels outward over time
+
+	vec2 uv_outward = centered_uv + dir * burst_progress * spread_strength;
+
+
+
+	// Add distortion for energy-like wobble
+
+	uv_outward += distortion_strength * vec2(
+
+		sin(dist * 20.0 - TIME * 10.0),
+
+		cos(dist * 20.0 - TIME * 8.0)
+
+	) * burst_progress;
+
+
+
+	// Return to standard UV space
+
+	vec2 final_uv = uv_outward + vec2(0.5);
+
+
+
+	// Sample texture
+
+	vec4 tex = texture(TEXTURE, final_uv);
+
+
+
+	// Fade out towards the end
+
+	float alpha_factor = 1.0 - smoothstep(fade_start, 1.0, burst_progress);
+
+	tex.a *= alpha_factor;
+
+	COLOR = tex;
+
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6l2vu"]
+resource_local_to_scene = true
+shader = SubResource("Shader_fmp0w")
+shader_parameter/burst_progress = 0.0
+shader_parameter/spread_strength = 0.0
+shader_parameter/distortion_strength = 0.05
+shader_parameter/fade_start = 0.7
+
 [sub_resource type="CircleShape2D" id="CircleShape2D_al6tu"]
 radius = 96.519424
 
@@ -16,7 +100,7 @@ length = 0.001
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/path = NodePath("SubViewportContainer/SubViewport/Sprite2D:frame")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -69,16 +153,36 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 corner_detail = 6
 
-[node name="TargetArea" type="Area2D" unique_id=777550672 node_paths=PackedStringArray("targetSprite", "animationPlayer", "entityComponentParent")]
+[node name="TargetArea" type="Area2D" unique_id=777550672 node_paths=PackedStringArray("targetSprite", "animationPlayer", "entityComponentParent", "spriteSubViewport")]
 script = ExtResource("1_b5efy")
-targetSprite = NodePath("Sprite2D")
+targetSprite = NodePath("SubViewportContainer/SubViewport/Sprite2D")
 entityData = ExtResource("2_hwy07")
 animationPlayer = NodePath("AnimationPlayer")
 entityComponentParent = NodePath("EntityComponents")
+spriteSubViewport = NodePath("SubViewportContainer/SubViewport")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=226175310]
+[node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=183118318]
+texture_filter = 1
+material = SubResource("ShaderMaterial_6l2vu")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -31.0
+offset_top = -36.0
+offset_right = 33.0
+offset_bottom = 28.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=1763131079]
+transparent_bg = true
+canvas_item_default_texture_filter = 0
+size = Vector2i(64, 64)
+
+[node name="Sprite2D" type="Sprite2D" parent="SubViewportContainer/SubViewport" unique_id=226175310]
 texture_filter = 1
 material = ExtResource("3_4nj0i")
+position = Vector2(32, 32)
 texture = ExtResource("2_kbnmt")
 hframes = 4
 
