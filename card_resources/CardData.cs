@@ -10,9 +10,10 @@ public partial class CardData : Resource
     [Export]public int numPossibleFriendlyTargets = 0;
     [Export]public int minimumFriendlyTargets = 0;
     [Export]public int minimumEnemyTargets = 0;
-    
+    [Export]public bool canBeDiscarded = true;
     
     [Export] SpellElements SpellType;
+    
     public CardData()
     {
         if(minimumEnemyTargets > numPossibleEnemyTargets)

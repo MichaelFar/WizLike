@@ -147,14 +147,15 @@ minimumFriendlyTargets = 1
 minimumEnemyTargets = 1
 metadata/_custom_type_script = "uid://c8epqqn26krk5"
 
-[node name="RigidBodyCard" type="RigidBody2D" unique_id=311006458 node_paths=PackedStringArray("myCardScene", "cardEffectHandler")]
+[node name="RigidBodyCard" type="RigidBody2D" unique_id=311006458 node_paths=PackedStringArray("cardEffectHandler")]
+collision_layer = 2
+collision_mask = 2
 input_pickable = true
 physics_material_override = SubResource("PhysicsMaterial_d7p3h")
 gravity_scale = 0.0
 linear_damp = 30.0
 angular_damp_mode = 1
 script = ExtResource("1_cuy3j")
-myCardScene = NodePath("CardSpriteFinalRender/SubViewport/BaseCardScene")
 cardEffectHandler = NodePath("EffectHandler")
 
 [node name="CardSpriteFinalRender" type="Sprite2D" parent="." unique_id=1711755208]

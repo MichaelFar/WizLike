@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://dx5pjfb47kh1d"]
+
+[ext_resource type="Script" uid="uid://bt40jp34sxr68" path="res://scripts/ManaContainer.cs" id="1_r2yny"]
+[ext_resource type="PackedScene" uid="uid://c1ixsnwy3x0w3" path="res://scenes/mana_gem_scenes/mana_gem_rigid_body.tscn" id="2_cshun"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lef5q"]
+
+[node name="ManaGemContainer" type="PathFollow2D" unique_id=711483280 node_paths=PackedStringArray("topMarker", "gemArea")]
+rotates = false
+script = ExtResource("1_r2yny")
+manaGemRBPackedScene = ExtResource("2_cshun")
+topMarker = NodePath("Area2D/Marker2D")
+gemArea = NodePath("Area2D")
+
+[node name="Area2D" type="Area2D" parent="." unique_id=605923905]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=679751750]
+shape = SubResource("RectangleShape2D_lef5q")
+
+[node name="Marker2D" type="Marker2D" parent="Area2D" unique_id=1012969567]
+position = Vector2(0, -49)

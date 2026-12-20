@@ -15,6 +15,8 @@ public partial class EffectHandler : Node2D, ICastable
 	public delegate void MinimumTargetsSelectedEventHandler();
 	[Signal]
 	public delegate void MinimumTargetsNOTSelectedEventHandler();
+	[Signal]
+	public delegate void LastEffectTriggeredEventHandler();
 	public override void _Ready()
 	{
 		UpdateCostLabel();
@@ -27,7 +29,7 @@ public partial class EffectHandler : Node2D, ICastable
 
     public bool CanCast()
     {
-        return GlobalGameManager.Instance.HasEnoughMana(cardData.castingCost);
+		return GlobalGameManager.Instance.HasEnoughMana(cardData.castingCost);
 		
     }
 	public void UpdateCostLabel()
@@ -43,13 +45,15 @@ public partial class EffectHandler : Node2D, ICastable
     {
 
         ActivateEffect(0);
-		
+		GlobalGameManager.Instance.SpendMana(cardData.castingCost);
 
     }
 	public void ActivateEffect(int effect_index)
 	{
 		if(GetChildren().Count == effect_index)
 		{
+			GD.Print("Last effect triggered");
+			EmitSignal(SignalName.LastEffectTriggered);
 			return;
 		}
 		ICombatEffect combat_effect = GetChildren()[effect_index] as ICombatEffect;

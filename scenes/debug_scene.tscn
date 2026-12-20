@@ -19,8 +19,8 @@ gradient = SubResource("Gradient_n1i7m")
 
 [node name="Background" type="Sprite2D" parent="." unique_id=345408412]
 material = SubResource("ShaderMaterial_3e1qr")
-position = Vector2(965.5, 579.5)
-scale = Vector2(30.171873, 18.484379)
+position = Vector2(965.5, 585.00006)
+scale = Vector2(30.171873, 18.312502)
 texture = SubResource("GradientTexture2D_vmguv")
 
 [node name="CombatScene" parent="." unique_id=327927365 instance=ExtResource("1_3e1qr")]

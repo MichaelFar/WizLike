@@ -46,7 +46,8 @@ public partial class TargetChoiceManager : Node2D
 		RandomNumberGenerator rand_obj = new RandomNumberGenerator();
 		for (int i = 0; i < allTargets.Count; i++)
 		{
-			allTargets[i].PlayIdle(i * rand_obj.Randf() * 0.1f);
+			
+			allTargets[i].PlayIdle(Mathf.Max(rand_obj.Randf(), 0.1f) * allTargets[i].GetIdleLength());
 		}
 	}
 

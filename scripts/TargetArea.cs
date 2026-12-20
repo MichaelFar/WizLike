@@ -18,11 +18,15 @@ public partial class TargetArea : Area2D
 	[Export]public AnimationPlayer animationPlayer;
 	[Export]public EntityComponentManager entityComponentParent;
 	[Export]public SubViewport spriteSubViewport;
+	[Export]public CollisionShape2D targetShape;
+	[Export] public SubViewportContainer subViewportContainer;
+	[Export] public ProgressBar healthBar;
 	private float outlineValue;
 
 	private string idleAnimName = "";
 	private string hurtAnimName = "";
 	private string attackAnimName = "";
+	
 	public override void _Ready()
 	{
 
@@ -31,14 +35,23 @@ public partial class TargetArea : Area2D
 	}
 	public void UpdateFromEntityData()
 	{
+
+		RandomNumberGenerator rand_obj = new RandomNumberGenerator();
 		//entityData.currentHealth = entityData.maxHealth;
+		float scale_variance = (rand_obj.RandfRange(-entityData.scaleVariance * entityData.scaleMod, entityData.scaleVariance * entityData.scaleMod));
 		targetSprite.Vframes = entityData.VFrames;
 		targetSprite.Hframes = entityData.HFrames;
 		targetSprite.Texture = entityData.entitySprite;
 		targetSprite.Material = entityData.outlineShader;
-		targetSprite.Scale = new Vector2(entityData.scaleMod, entityData.scaleMod);
-		spriteSubViewport.Size *= new Vector2I((int)entityData.scaleMod,(int)entityData.scaleMod);
+		targetSprite.Scale = new Vector2(entityData.scaleMod + scale_variance, entityData.scaleMod + scale_variance);
+		spriteSubViewport.Size *= new Vector2I((int)(entityData.scaleMod),(int)(entityData.scaleMod));
 		targetSprite.Position = (Vector2)spriteSubViewport.Size / 2.0f;
+		targetShape.GlobalPosition = subViewportContainer.GlobalPosition + targetSprite.Position;
+		healthBar.GlobalPosition = new Vector2((subViewportContainer.GlobalPosition.X + targetSprite.Position.X) - (healthBar.Size.X / 2.0f), healthBar.GlobalPosition.Y);
+		if(isFriendly)
+		{
+			Scale = new Vector2(-1.0f, 1.0f);
+		}
 		outlineValue = entityData.outlineValue;
 		EntityHealthStateManager health_manager= entityComponentParent.GetComponent<EntityHealthStateManager>() as EntityHealthStateManager;
 		if(health_manager != null)
@@ -49,9 +62,21 @@ public partial class TargetArea : Area2D
 	public void PlayIdle(float from_position = 0.0f)
 	{
 		animationPlayer.PlaySection(entityData.animLibraryName + "/"+ "idle", from_position);
-		SceneTreeTimer timer = GetTree().CreateTimer(animationPlayer.CurrentAnimationLength - from_position);
-		timer.Timeout += () => PlayIdle();
+		//GD.Print(GetIdleLength() - from_position + " is anim idle time");
+		// if(animationPlayer.)
+		// {
+			
+		// }
+		// animationPlayer.AnimationFinished += PlayIdle;
 		
+		//SceneTreeTimer timer = GetTree().CreateTimer(animationPlayer.CurrentAnimationLength - from_position);
+		//timer.Timeout += () => PlayIdle();
+		
+	}
+	public float GetIdleLength()
+	{
+		
+		return (float)animationPlayer.GetAnimationLibrary(entityData.animLibraryName).GetAnimation("idle").Length;
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.

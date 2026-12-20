@@ -29,6 +29,8 @@ public partial class EntityData : Resource
     [Export]
     public float scaleMod = 1.0f;
     [Export]
+    public float scaleVariance = 0.1f;
+    [Export]
     public float outlineValue = 0.1f;
     [Export]
     public int numShields = 0;

@@ -109,6 +109,28 @@ tracks/0/keys = {
 "update": 1,
 "values": [0]
 }
+tracks/1/type = "bezier"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("SubViewportContainer:position:x")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(-31, -0.25, 0, 0.25, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/2/type = "bezier"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("SubViewportContainer:position:y")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(-36, -0.25, 0, 0.25, 0),
+"times": PackedFloat32Array(0)
+}
 
 [sub_resource type="Animation" id="Animation_kbnmt"]
 resource_name = "idle"
@@ -153,13 +175,16 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 corner_detail = 6
 
-[node name="TargetArea" type="Area2D" unique_id=777550672 node_paths=PackedStringArray("targetSprite", "animationPlayer", "entityComponentParent", "spriteSubViewport")]
+[node name="TargetArea" type="Area2D" unique_id=777550672 node_paths=PackedStringArray("targetSprite", "animationPlayer", "entityComponentParent", "spriteSubViewport", "targetShape", "subViewportContainer", "healthBar")]
 script = ExtResource("1_b5efy")
 targetSprite = NodePath("SubViewportContainer/SubViewport/Sprite2D")
 entityData = ExtResource("2_hwy07")
 animationPlayer = NodePath("AnimationPlayer")
 entityComponentParent = NodePath("EntityComponents")
 spriteSubViewport = NodePath("SubViewportContainer/SubViewport")
+targetShape = NodePath("CollisionShape2D")
+subViewportContainer = NodePath("SubViewportContainer")
+healthBar = NodePath("HealthBar")
 
 [node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=183118318]
 texture_filter = 1
@@ -176,8 +201,10 @@ grow_vertical = 2
 
 [node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=1763131079]
 transparent_bg = true
+handle_input_locally = false
 canvas_item_default_texture_filter = 0
 size = Vector2i(64, 64)
+render_target_update_mode = 4
 
 [node name="Sprite2D" type="Sprite2D" parent="SubViewportContainer/SubViewport" unique_id=226175310]
 texture_filter = 1
@@ -194,10 +221,10 @@ libraries/ = SubResource("AnimationLibrary_hwy07")
 libraries/skull_anim_library = ExtResource("5_hwy07")
 
 [node name="HealthBar" type="ProgressBar" parent="." unique_id=1104947700]
-offset_left = -79.0
-offset_top = 99.0
-offset_right = 82.0
-offset_bottom = 117.0
+offset_left = 3.0
+offset_top = 145.0
+offset_right = 164.0
+offset_bottom = 163.0
 theme_override_styles/background = SubResource("StyleBoxFlat_hwy07")
 theme_override_styles/fill = SubResource("StyleBoxFlat_ba1v1")
 max_value = 1.0

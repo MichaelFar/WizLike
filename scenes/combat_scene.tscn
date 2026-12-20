@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://0cgd7djnvlk7"]
 
+[ext_resource type="Script" uid="uid://baeqdcgu7uqyf" path="res://scripts/CombatManager.cs" id="1_blj0x"]
 [ext_resource type="Script" uid="uid://bjqdu3xvinjej" path="res://scripts/HandManager.cs" id="1_ohwxf"]
 [ext_resource type="PackedScene" uid="uid://3r5acksoviqn" path="res://scenes/card_scenes/2DCardScenes/base_card_container.tscn" id="2_blj0x"]
 [ext_resource type="PackedScene" uid="uid://bcoinqin3csoj" path="res://scenes/card_scenes/2DCardScenes/debug_alt_card_1/alt1_card_container.tscn" id="3_6r8bj"]
@@ -13,8 +14,8 @@
 [ext_resource type="Script" uid="uid://b8j6wm22qw1ql" path="res://entity_resources/EntityData.cs" id="11_iwqrp"]
 [ext_resource type="Script" uid="uid://dauqbj1g1pmsy" path="res://scripts/GlobalGameManager.cs" id="12_36hrl"]
 [ext_resource type="Script" uid="uid://ci0h707ifb67k" path="res://scripts/GlobalGameData.cs" id="13_tvfrr"]
-[ext_resource type="Texture2D" uid="uid://c6uh360bvj5iu" path="res://sprites/#1 - Transparent Icons.png" id="14_ebgdu"]
-[ext_resource type="Shader" uid="uid://bs7x4dp3usb7j" path="res://shaders/ShineShader.gdshader" id="15_62tjo"]
+[ext_resource type="Script" uid="uid://b26q1bbx4t3ks" path="res://scripts/ManaManager.cs" id="15_da1ml"]
+[ext_resource type="PackedScene" uid="uid://dx5pjfb47kh1d" path="res://scenes/mana_gem_scenes/mana_gem_container.tscn" id="16_6r8bj"]
 
 [sub_resource type="Curve2D" id="Curve2D_2kxp8"]
 _data = {
@@ -969,27 +970,16 @@ scaleMod = 3.0
 outlineValue = 0.01
 metadata/_custom_type_script = "uid://b8j6wm22qw1ql"
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_dhdb4"]
-shader = ExtResource("15_62tjo")
-shader_parameter/Line_Smoothness = 0.10000000149012
-shader_parameter/Line_Width = 0.20000000298023
-shader_parameter/Brightness = 8.11
-shader_parameter/Rotation_deg = 30.0
-shader_parameter/Distortion = 1.8
-shader_parameter/Speed = 0.905
-shader_parameter/Position = 0.0
-shader_parameter/Position_Min = 0.25
-shader_parameter/Position_Max = 0.5
-shader_parameter/Alpha = 1.0
+[sub_resource type="Curve2D" id="Curve2D_blj0x"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 485, 546, -160.03105, 232.90126, 160.03105, -232.90126, 486, 46)
+}
+point_count = 2
 
-[sub_resource type="Gradient" id="Gradient_ceflc"]
-offsets = PackedFloat32Array(0.0042643924, 0.5074627, 1)
-colors = PackedColorArray(0.9529412, 0.39215687, 1, 1, 0, 0, 0.5647059, 1, 0.22745098, 0.98039216, 0.09411765, 1)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_qelsa"]
-gradient = SubResource("Gradient_ceflc")
-
-[node name="CombatScene" type="Node2D" unique_id=327927365]
+[node name="CombatScene" type="Node2D" unique_id=327927365 node_paths=PackedStringArray("handManager", "manaManager")]
+script = ExtResource("1_blj0x")
+handManager = NodePath("HandManager")
+manaManager = NodePath("ManaManager")
 
 [node name="HandManager" type="Node2D" parent="." unique_id=917613535 node_paths=PackedStringArray("handCurve")]
 position = Vector2(364, 389)
@@ -1021,6 +1011,8 @@ shape = SubResource("RectangleShape2D_al6tu")
 
 [node name="PlayArea" type="Area2D" parent="." unique_id=228315007 node_paths=PackedStringArray("topMarker", "cancelButton", "confirmButton")]
 position = Vector2(160, 290)
+collision_layer = 2
+collision_mask = 2
 script = ExtResource("6_aepks")
 topMarker = NodePath("TopMarker")
 cancelButton = NodePath("CancelButton")
@@ -1063,44 +1055,56 @@ eligibleAllyTargetColor = Color(0, 0.8980392, 0, 1)
 selectedTargetColor = Color(0.9098039, 0.7647059, 0, 1)
 
 [node name="TargetArea" parent="TargetChoiceManager" unique_id=777550672 instance=ExtResource("8_gcf8m")]
-position = Vector2(1175, 300)
+position = Vector2(674, 117)
 isEnemy = false
 isFriendly = true
 entityData = SubResource("Resource_dhdb4")
 
 [node name="TargetArea2" parent="TargetChoiceManager" unique_id=242143367 instance=ExtResource("8_gcf8m")]
-position = Vector2(882, 300)
+position = Vector2(915, 222)
 isEnemy = false
 isFriendly = true
 entityData = SubResource("Resource_6gp4q")
 
 [node name="TargetArea3" parent="TargetChoiceManager" unique_id=767746064 instance=ExtResource("8_gcf8m")]
-position = Vector2(1464, 300)
+position = Vector2(678, 420)
 isEnemy = false
 isFriendly = true
 entityData = SubResource("Resource_50d1v")
 
 [node name="TargetArea4" parent="TargetChoiceManager" unique_id=2023223003 instance=ExtResource("8_gcf8m")]
-position = Vector2(1736, 300)
+position = Vector2(918, 572)
 isEnemy = false
 isFriendly = true
 entityData = SubResource("Resource_lwjwq")
 
 [node name="TargetArea5" parent="TargetChoiceManager" unique_id=1714019113 instance=ExtResource("8_gcf8m")]
-position = Vector2(1175, 101)
+position = Vector2(1794, 103)
 entityData = SubResource("Resource_lvtyt")
 
 [node name="TargetArea6" parent="TargetChoiceManager" unique_id=497578296 instance=ExtResource("8_gcf8m")]
-position = Vector2(882, 101)
+position = Vector2(1537, 263)
 entityData = SubResource("Resource_bt3rb")
 
 [node name="TargetArea7" parent="TargetChoiceManager" unique_id=1478674965 instance=ExtResource("8_gcf8m")]
-position = Vector2(1464, 101)
+position = Vector2(1548, 600)
 entityData = SubResource("Resource_y8p08")
 
 [node name="TargetArea8" parent="TargetChoiceManager" unique_id=383260901 instance=ExtResource("8_gcf8m")]
-position = Vector2(1736, 101)
+position = Vector2(1770, 404)
 entityData = SubResource("Resource_j5nmb")
+
+[node name="ManaManager" type="Node2D" parent="." unique_id=873011792 node_paths=PackedStringArray("manaPath")]
+position = Vector2(405, 119)
+scale = Vector2(3, 3)
+script = ExtResource("15_da1ml")
+manaPath = NodePath("Path2D")
+manaContainerScenes = Array[PackedScene]([ExtResource("16_6r8bj")])
+
+[node name="Path2D" type="Path2D" parent="ManaManager" unique_id=1377480581]
+position = Vector2(-135, -39.666668)
+scale = Vector2(0.33333334, 0.33333334)
+curve = SubResource("Curve2D_blj0x")
 
 [node name="GlobalGameManager" type="Node" parent="." unique_id=1453746817]
 script = ExtResource("12_36hrl")
@@ -1108,27 +1112,12 @@ script = ExtResource("12_36hrl")
 [node name="GlobalGameData" type="Node" parent="." unique_id=210385706]
 script = ExtResource("13_tvfrr")
 
-[node name="#1TransparentIcons" type="Sprite2D" parent="." unique_id=785995228]
-self_modulate = Color(4.7841144, 4.7841144, 0.4670901, 1)
-clip_children = 2
-texture_filter = 1
-position = Vector2(405, 119)
-scale = Vector2(3, 3)
-texture = ExtResource("14_ebgdu")
-hframes = 16
-vframes = 27
-frame = 207
-
-[node name="Sprite2D" type="Sprite2D" parent="#1TransparentIcons" unique_id=1807405130]
-material = SubResource("ShaderMaterial_dhdb4")
-position = Vector2(-0.25, -1)
-scale = Vector2(0.28906253, 0.40624994)
-texture = SubResource("GradientTexture2D_qelsa")
-
 [connection signal="mouse_entered" from="HandManager/HandHoverArea" to="HandManager/HandHoverArea" method="OnMouseEntered"]
 [connection signal="mouse_exited" from="HandManager/HandHoverArea" to="HandManager/HandHoverArea" method="OnMouseExit"]
 [connection signal="CardChoosingTargets" from="PlayArea" to="TargetChoiceManager" method="HighlightAvailableTargets"]
+[connection signal="CardDoneCasting" from="PlayArea" to="." method="EndRound"]
 [connection signal="CardLeftZone" from="PlayArea" to="TargetChoiceManager" method="UnhighlightAvailableTargets"]
+[connection signal="CardSpent" from="PlayArea" to="HandManager" method="HandleCardSpent"]
 [connection signal="PotentialCardInArea" from="PlayArea" to="HandManager" method="DisplaceCardFromHand"]
 [connection signal="body_entered" from="PlayArea" to="PlayArea" method="CheckCardForPlayable"]
 [connection signal="body_exited" from="PlayArea" to="PlayArea" method="CheckCardExit"]

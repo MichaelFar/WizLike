@@ -93,14 +93,15 @@ script = ExtResource("4_jsv7y")
 castingCost = 2
 metadata/_custom_type_script = "uid://c8epqqn26krk5"
 
-[node name="RigidBodyCard" type="RigidBody2D" unique_id=311006458 node_paths=PackedStringArray("myCardScene", "cardEffectHandler")]
+[node name="RigidBodyCard" type="RigidBody2D" unique_id=311006458 node_paths=PackedStringArray("cardEffectHandler")]
+collision_layer = 2
+collision_mask = 2
 input_pickable = true
 physics_material_override = SubResource("PhysicsMaterial_d7p3h")
 gravity_scale = 0.0
 linear_damp = 30.0
 angular_damp_mode = 1
 script = ExtResource("1_6ls7n")
-myCardScene = NodePath("CardSpriteFinalRender/SubViewport/Alt1BaseCardScene")
 cardEffectHandler = NodePath("EffectHandler")
 
 [node name="CardSpriteFinalRender" type="Sprite2D" parent="." unique_id=186843148]

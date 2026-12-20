@@ -16,6 +16,10 @@ public partial class PlayArea : Area2D
 	public delegate void CardChoosingTargetsEventHandler(DraggableRigidBody card);
 	[Signal]
 	public delegate void CardLeftZoneEventHandler();
+	[Signal]
+	public delegate void CardSpentEventHandler(DraggableRigidBody card);
+	[Signal]
+	public delegate void CardDoneCastingEventHandler();
 	private bool cardEligibleToPlay = false;
 	
 	private bool cardInArea = false;
@@ -40,7 +44,7 @@ public partial class PlayArea : Area2D
 	public void CheckCardForPlayable(Node2D node)
 	{
 		DraggableRigidBody potential_card = node as DraggableRigidBody;
-		if(potential_card != null && currentCard == null)
+		if(potential_card != null && currentCard == null && GlobalGameManager.Instance.currentTurnState == TurnState.CardChoosing)
 		{
 			currentCard = potential_card;
 			cardInArea = true;
@@ -57,7 +61,7 @@ public partial class PlayArea : Area2D
 			currentCard.cardEffectHandler.MinimumTargetsSelected += () => confirmButton.Show();
 			currentCard.cardEffectHandler.MinimumTargetsNOTSelected += () => confirmButton.Hide();
 			
-			confirmButton.ButtonUp += currentCard.cardEffectHandler.CastSpell;
+			confirmButton.ButtonUp += CheckForRecastThenCast;//currentCard.cardEffectHandler.CastSpell;
 			if(currentCard.cardEffectHandler.AllMinimumTargetsSelected())
 			{
 				confirmButton.Show();
@@ -70,13 +74,38 @@ public partial class PlayArea : Area2D
 		}
 			
 	}
+	private void CheckForRecastThenCast()
+	{
+		if(GlobalGameManager.Instance.HasEnoughMana(currentCard.cardEffectHandler.cardData.castingCost))
+		{
+			cancelButton.Hide();
+			confirmButton.Hide();
+			
+			currentCard.cardEffectHandler.LastEffectTriggered += HandleSpentCard;
+			currentCard.cardEffectHandler.CastSpell();
+			//Potential if statement for multicast goes here
+			
+		}
+		
+	}
+	private void HandleSpentCard()
+	{
+		EmitSignal(SignalName.CardSpent, currentCard);
+		ResetArea();
+		EmitSignal(SignalName.CardDoneCasting);
+	}
 	public void ResetArea()
 	{
 		GlobalGameManager.Instance.currentTurnState = TurnState.CardChoosing;
 		//currentCard.cardEffectHandler.RemoveAllTargetsFromList();
-		currentCard.cardEffectHandler.MinimumTargetsSelected -= () => confirmButton.Show();
-		currentCard.cardEffectHandler.MinimumTargetsNOTSelected -= () => confirmButton.Hide();
-		confirmButton.ButtonUp -= currentCard.cardEffectHandler.CastSpell;
+		if(currentCard != null)
+		{
+			currentCard.cardEffectHandler.MinimumTargetsSelected -= () => confirmButton.Show();
+			currentCard.cardEffectHandler.MinimumTargetsNOTSelected -= () => confirmButton.Hide();
+		}
+		
+		confirmButton.ButtonUp -= CheckForRecastThenCast;
+		
 		currentCard = null;
 		cardEligibleToPlay = false;
 		

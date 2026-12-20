@@ -34,14 +34,20 @@ public partial class HandManager : Node2D
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
 	public override void _Process(double delta)
 	{
+		/*
 		if(Input.IsActionJustReleased("Debug"))
 		{
 			DrawMultipleCards(2);
 		}
+		*/
 		if(Input.IsActionJustReleased("DebugRepopulate"))
 		{
 			RepopulateDeck();
 		}
+	}
+	public int GetMaxCards()
+	{
+		return maxCards;
 	}
 	public void DrawMultipleCards(int num_cards_to_draw)
 	{
@@ -71,6 +77,7 @@ public partial class HandManager : Node2D
 	}
 	public void DrawCard()
 	{
+
 		if(maxCards > cardInstances.Count + displacedCardInstances.Count && cardIndexList.Count > 0)
 		{
 			CardContainer card_instance = deck[cardIndexList[0]].Instantiate<CardContainer>();//Replace with random draw
@@ -84,6 +91,10 @@ public partial class HandManager : Node2D
 			//numCardsInHand += 1;
 			card_instance.InstantiateCardScene(new Vector2(1920, 0));
 			
+		}
+		else
+		{
+			GD.Print("Could not draw more cards");
 		}
 		ReadjustCardPositions();
 	}
@@ -113,7 +124,12 @@ public partial class HandManager : Node2D
 	}
 	public void DiscardCard(CardContainer card_to_discard)
 	{
+		if(!card_to_discard.GetCardData().canBeDiscarded)
+		{
+			return;
+		}
 		CardAndIndex object_to_remove = new CardAndIndex();
+		
 		foreach(CardAndIndex i in cardInHandIndexList)
 		{
 			if(i.card == card_to_discard)
@@ -149,6 +165,23 @@ public partial class HandManager : Node2D
 			ReadjustCardPositions();
 		}
 		
+	}
+	public void HandleCardSpent(DraggableRigidBody card_to_handle)
+	{
+		CardContainer potential_spent_card = null;
+		foreach(CardContainer i in displacedCardInstances)
+		{
+			if(i.myRBCard == card_to_handle)
+			{
+				potential_spent_card = i;
+				i.myRBCard.QueueFree();
+				i.QueueFree();
+			}
+		}
+		
+		displacedCardInstances.Remove(potential_spent_card);
+		
+			
 	}
 	public void AddDisplacedCardsBackToHand()
 	{

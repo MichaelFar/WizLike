@@ -1,0 +1,61 @@
+[gd_scene format=3 uid="uid://c1ixsnwy3x0w3"]
+
+[ext_resource type="Script" uid="uid://dnxg055mio3dm" path="res://scripts/DraggableRigidBody.cs" id="1_wqmbg"]
+[ext_resource type="Texture2D" uid="uid://c6uh360bvj5iu" path="res://sprites/#1 - Transparent Icons.png" id="2_kha48"]
+[ext_resource type="Shader" uid="uid://bs7x4dp3usb7j" path="res://shaders/ShineShader.gdshader" id="3_lsewv"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_wqmbg"]
+friction = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dhdb4"]
+shader = ExtResource("3_lsewv")
+shader_parameter/Line_Smoothness = 0.10000000149012
+shader_parameter/Line_Width = 0.20000000298023
+shader_parameter/Brightness = 8.11
+shader_parameter/Rotation_deg = 30.0
+shader_parameter/Distortion = 1.8
+shader_parameter/Speed = 0.905
+shader_parameter/Position = 0.0
+shader_parameter/Position_Min = 0.25
+shader_parameter/Position_Max = 0.5
+shader_parameter/Alpha = 1.0
+
+[sub_resource type="Gradient" id="Gradient_ceflc"]
+offsets = PackedFloat32Array(0.0042643924, 0.5074627, 1)
+colors = PackedColorArray(0.9529412, 0.39215687, 1, 1, 0, 0, 0.5647059, 1, 0.22745098, 0.98039216, 0.09411765, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_qelsa"]
+gradient = SubResource("Gradient_ceflc")
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_6r8bj"]
+radius = 17.0
+height = 50.0
+
+[node name="ManaGemRigidBody" type="RigidBody2D" unique_id=172739880]
+collision_layer = 0
+collision_mask = 2
+physics_material_override = SubResource("PhysicsMaterial_wqmbg")
+gravity_scale = 0.0
+linear_damp = 30.0
+script = ExtResource("1_wqmbg")
+
+[node name="ManaGem" type="Sprite2D" parent="." unique_id=1297625726]
+self_modulate = Color(4.7841144, 4.7841144, 0.4670901, 1)
+clip_children = 2
+z_index = 20
+texture_filter = 1
+scale = Vector2(3, 3)
+texture = ExtResource("2_kha48")
+hframes = 16
+vframes = 27
+frame = 207
+
+[node name="ShimmerSprite" type="Sprite2D" parent="ManaGem" unique_id=590416581]
+material = SubResource("ShaderMaterial_dhdb4")
+position = Vector2(-0.25, -1)
+scale = Vector2(0.28906253, 0.40624994)
+texture = SubResource("GradientTexture2D_qelsa")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1624628762]
+position = Vector2(0, -2)
+shape = SubResource("CapsuleShape2D_6r8bj")

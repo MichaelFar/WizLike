@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.ComponentModel;
+using System.Dynamic;
 
 public partial class CardContainer : PathFollow2D
 {
@@ -21,11 +22,16 @@ public partial class CardContainer : PathFollow2D
 	public void InstantiateCardScene(Vector2 position_to_spawn)
 	{
 		DraggableRigidBody card_instance = rbCardScene.Instantiate<DraggableRigidBody>();
-		GetTree().Root.AddChild(card_instance);
+		GetTree().Root.CallDeferred("add_child", card_instance);
 		card_instance.GlobalPosition = position_to_spawn;
 		card_instance.areaToFollow = dragArea;
 		card_instance.topPoint = topPoint;
 		myRBCard = card_instance;
+	}
+	public CardData GetCardData()
+	{
+		
+		return myRBCard.cardEffectHandler.cardData;
 	}
 	
 }
