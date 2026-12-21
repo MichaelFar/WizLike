@@ -95,6 +95,7 @@ numPossibleEnemyTargets = 2
 numPossibleFriendlyTargets = 1
 minimumFriendlyTargets = 1
 minimumEnemyTargets = 1
+endsTurn = true
 metadata/_custom_type_script = "uid://c8epqqn26krk5"
 
 [node name="RigidBodyCard" type="RigidBody2D" unique_id=311006458 node_paths=PackedStringArray("cardEffectHandler")]

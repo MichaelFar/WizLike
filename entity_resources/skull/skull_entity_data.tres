@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="EntityData" format=3 uid="uid://cvcom1iho4yob"]
 
 [ext_resource type="AnimationLibrary" uid="uid://n7203g3odloa" path="res://animation_libraries/skull_anim_library.res" id="1_cj3lw"]
+[ext_resource type="PackedScene" uid="uid://42i7ymn0w5mj" path="res://scenes/card_effect_scenes/damage_enemy_effect.tscn" id="1_dbc1h"]
 [ext_resource type="Texture2D" uid="uid://dl61ysnfxmocb" path="res://sprites/fire-skull-no-fire.png" id="2_dbc1h"]
 [ext_resource type="Material" uid="uid://7slnn30l4nl8" path="res://shaders/outline_shader_mat.tres" id="3_cx8kq"]
 [ext_resource type="Script" uid="uid://b8j6wm22qw1ql" path="res://entity_resources/EntityData.cs" id="4_va27s"]
@@ -14,4 +15,5 @@ HFrames = 4
 entityAnimLibrary = ExtResource("1_cj3lw")
 scaleMod = 3.0
 outlineValue = 0.01
+combatActionScenes = Array[PackedScene]([ExtResource("1_dbc1h")])
 metadata/_custom_type_script = "uid://b8j6wm22qw1ql"

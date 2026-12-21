@@ -8,6 +8,7 @@ public partial class ManaContainer : PathFollow2D
 	[Export]Marker2D topMarker;
 	[Export]Area2D gemArea;
 	[Export]public DraggableRigidBody myGem;
+	public GemVisibilityManager gemVisibilityManager;
 	
 	public override void _Ready()
 	{
@@ -25,6 +26,14 @@ public partial class ManaContainer : PathFollow2D
 		gem_instance.areaToFollow = gemArea;
 		gem_instance.topPoint = topMarker;
 		myGem = gem_instance;
+		foreach(Node2D i in myGem.GetChildren())
+		{
+			GemVisibilityManager potential_manager = i as GemVisibilityManager;
+			if(potential_manager != null)
+			{
+				gemVisibilityManager = potential_manager;
+			}
+		}
 		
 	}
 }

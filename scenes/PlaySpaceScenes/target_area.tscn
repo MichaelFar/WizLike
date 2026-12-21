@@ -7,6 +7,7 @@
 [ext_resource type="AnimationLibrary" uid="uid://n7203g3odloa" path="res://animation_libraries/skull_anim_library.res" id="5_hwy07"]
 [ext_resource type="Script" uid="uid://bqs6h4km2c7fx" path="res://scripts/EntityHealthStateManager.cs" id="6_ba1v1"]
 [ext_resource type="Script" uid="uid://b3vxrelv1xk5n" path="res://scripts/EntityComponentManager.cs" id="6_rois0"]
+[ext_resource type="Script" uid="uid://dfm5hjtwsnjx6" path="res://scripts/EntityCombatActionManager.cs" id="8_fmp0w"]
 
 [sub_resource type="Shader" id="Shader_fmp0w"]
 code = "shader_type canvas_item;
@@ -236,6 +237,9 @@ script = ExtResource("6_rois0")
 
 [node name="EntityHealthStateManager" type="Node2D" parent="EntityComponents" unique_id=1616926967]
 script = ExtResource("6_ba1v1")
+
+[node name="EntityCombatActionManager" type="Node2D" parent="EntityComponents" unique_id=285235647]
+script = ExtResource("8_fmp0w")
 
 [connection signal="input_event" from="." to="." method="HandleClick"]
 [connection signal="EntityHealthChanged" from="EntityComponents/EntityHealthStateManager" to="HealthBar" method="set_value"]

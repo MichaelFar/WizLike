@@ -60,7 +60,14 @@ public partial class PlayArea : Area2D
 			currentCard.topPoint = topMarker;
 			currentCard.cardEffectHandler.MinimumTargetsSelected += () => confirmButton.Show();
 			currentCard.cardEffectHandler.MinimumTargetsNOTSelected += () => confirmButton.Hide();
-			
+			if(currentCard.cardEffectHandler.cardData.endsTurn)
+			{
+				CombatManager combat_manager = GetParent() as CombatManager;
+				if(combat_manager != null)
+				{
+					CardDoneCasting += combat_manager.EndRound;
+				}
+			}
 			confirmButton.ButtonUp += CheckForRecastThenCast;//currentCard.cardEffectHandler.CastSpell;
 			if(currentCard.cardEffectHandler.AllMinimumTargetsSelected())
 			{
@@ -102,6 +109,14 @@ public partial class PlayArea : Area2D
 		{
 			currentCard.cardEffectHandler.MinimumTargetsSelected -= () => confirmButton.Show();
 			currentCard.cardEffectHandler.MinimumTargetsNOTSelected -= () => confirmButton.Hide();
+			if(currentCard.cardEffectHandler.cardData.endsTurn)
+			{
+				CombatManager combat_manager = GetParent() as CombatManager;
+				if(combat_manager != null)
+				{
+					CardDoneCasting -= combat_manager.EndRound;
+				}
+			}
 		}
 		
 		confirmButton.ButtonUp -= CheckForRecastThenCast;

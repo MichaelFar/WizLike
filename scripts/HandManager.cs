@@ -92,10 +92,7 @@ public partial class HandManager : Node2D
 			card_instance.InstantiateCardScene(new Vector2(1920, 0));
 			
 		}
-		else
-		{
-			GD.Print("Could not draw more cards");
-		}
+		
 		ReadjustCardPositions();
 	}
 	public void EndTurn()

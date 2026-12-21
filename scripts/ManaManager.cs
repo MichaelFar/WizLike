@@ -58,25 +58,14 @@ public partial class ManaManager : Node2D
 	}
 	public bool SpendGems(int num_to_spend)
 	{
-		List<int> gem_removal_indices = new List<int>();
-		if(manaContainerList.Count < num_to_spend)
-		{
-			return false;
-		}
+		
+		
 		for(int i = 0; i < num_to_spend; i++)
 		{
-
-			manaContainerList[i].myGem.QueueFree();
-			manaContainerList[i].QueueFree();
-			
-			gem_removal_indices.Add(i);
+			manaContainerList[i].gemVisibilityManager.SetActive(false);
+			GD.Print("Setting active to false");
 		}
 		
-		
-		foreach(int i in gem_removal_indices)
-		{
-			manaContainerList.RemoveAt(0);
-		}
 		ReadjustGemPositions();
 		return true;
 	}
@@ -93,6 +82,31 @@ public partial class ManaManager : Node2D
 		else
 		{
 			SpendGems(manaContainerList.Count - mana_change);
+		}
+	}
+	public void RefreshGems()
+	{
+		foreach(ManaContainer i in manaContainerList)
+		{
+			i.gemVisibilityManager.SetActive(true);
+		}
+	}
+	public void DestroyGems(int num_to_destroy)
+	{
+		List<int> gem_removal_indices = new List<int>();
+		for(int i = 0; i < num_to_destroy; i++)
+		{
+
+			manaContainerList[i].myGem.QueueFree();
+			manaContainerList[i].QueueFree();
+			
+			gem_removal_indices.Add(i);
+		}
+		
+		
+		foreach(int i in gem_removal_indices)
+		{
+			manaContainerList.RemoveAt(0);
 		}
 	}
 

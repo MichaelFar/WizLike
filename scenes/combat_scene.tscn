@@ -142,6 +142,7 @@ HFrames = 4
 entityAnimLibrary = ExtResource("9_dobui")
 scaleMod = 3.0
 outlineValue = 0.01
+combatActionScenes = null
 metadata/_custom_type_script = "uid://b8j6wm22qw1ql"
 
 [sub_resource type="Shader" id="Shader_qelsa"]
@@ -260,6 +261,7 @@ HFrames = 4
 entityAnimLibrary = ExtResource("9_dobui")
 scaleMod = 3.0
 outlineValue = 0.01
+combatActionScenes = null
 metadata/_custom_type_script = "uid://b8j6wm22qw1ql"
 
 [sub_resource type="Shader" id="Shader_8n2dr"]
@@ -378,6 +380,7 @@ HFrames = 4
 entityAnimLibrary = ExtResource("9_dobui")
 scaleMod = 3.0
 outlineValue = 0.01
+combatActionScenes = null
 metadata/_custom_type_script = "uid://b8j6wm22qw1ql"
 
 [sub_resource type="Shader" id="Shader_7upgb"]
@@ -496,6 +499,7 @@ HFrames = 4
 entityAnimLibrary = ExtResource("9_dobui")
 scaleMod = 3.0
 outlineValue = 0.01
+combatActionScenes = null
 metadata/_custom_type_script = "uid://b8j6wm22qw1ql"
 
 [sub_resource type="Shader" id="Shader_oda8v"]
@@ -614,6 +618,7 @@ HFrames = 4
 entityAnimLibrary = ExtResource("9_dobui")
 scaleMod = 3.0
 outlineValue = 0.01
+combatActionScenes = null
 metadata/_custom_type_script = "uid://b8j6wm22qw1ql"
 
 [sub_resource type="Shader" id="Shader_6cw3q"]
@@ -732,6 +737,7 @@ HFrames = 4
 entityAnimLibrary = ExtResource("9_dobui")
 scaleMod = 3.0
 outlineValue = 0.01
+combatActionScenes = null
 metadata/_custom_type_script = "uid://b8j6wm22qw1ql"
 
 [sub_resource type="Shader" id="Shader_l5ahp"]
@@ -850,6 +856,7 @@ HFrames = 4
 entityAnimLibrary = ExtResource("9_dobui")
 scaleMod = 3.0
 outlineValue = 0.01
+combatActionScenes = null
 metadata/_custom_type_script = "uid://b8j6wm22qw1ql"
 
 [sub_resource type="Shader" id="Shader_gobab"]
@@ -968,6 +975,7 @@ HFrames = 4
 entityAnimLibrary = ExtResource("9_dobui")
 scaleMod = 3.0
 outlineValue = 0.01
+combatActionScenes = null
 metadata/_custom_type_script = "uid://b8j6wm22qw1ql"
 
 [sub_resource type="Curve2D" id="Curve2D_blj0x"]
@@ -1115,7 +1123,6 @@ script = ExtResource("13_tvfrr")
 [connection signal="mouse_entered" from="HandManager/HandHoverArea" to="HandManager/HandHoverArea" method="OnMouseEntered"]
 [connection signal="mouse_exited" from="HandManager/HandHoverArea" to="HandManager/HandHoverArea" method="OnMouseExit"]
 [connection signal="CardChoosingTargets" from="PlayArea" to="TargetChoiceManager" method="HighlightAvailableTargets"]
-[connection signal="CardDoneCasting" from="PlayArea" to="." method="EndRound"]
 [connection signal="CardLeftZone" from="PlayArea" to="TargetChoiceManager" method="UnhighlightAvailableTargets"]
 [connection signal="CardSpent" from="PlayArea" to="HandManager" method="HandleCardSpent"]
 [connection signal="PotentialCardInArea" from="PlayArea" to="HandManager" method="DisplaceCardFromHand"]

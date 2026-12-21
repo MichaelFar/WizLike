@@ -34,5 +34,7 @@ public partial class EntityData : Resource
     public float outlineValue = 0.1f;
     [Export]
     public int numShields = 0;
+    [Export]
+    public PackedScene[] combatActionScenes;
 
 }

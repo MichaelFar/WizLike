@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://dnxg055mio3dm" path="res://scripts/DraggableRigidBody.cs" id="1_wqmbg"]
 [ext_resource type="Texture2D" uid="uid://c6uh360bvj5iu" path="res://sprites/#1 - Transparent Icons.png" id="2_kha48"]
 [ext_resource type="Shader" uid="uid://bs7x4dp3usb7j" path="res://shaders/ShineShader.gdshader" id="3_lsewv"]
+[ext_resource type="Script" uid="uid://c8q3x17ljul4p" path="res://scripts/GemVisibilityManager.cs" id="4_kha48"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_wqmbg"]
 friction = 0.0
@@ -59,3 +60,10 @@ texture = SubResource("GradientTexture2D_qelsa")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1624628762]
 position = Vector2(0, -2)
 shape = SubResource("CapsuleShape2D_6r8bj")
+
+[node name="GemVisibilityManager" type="Node2D" parent="." unique_id=2100855392 node_paths=PackedStringArray("gemBodySprite", "gemShimmerSprite")]
+script = ExtResource("4_kha48")
+gemBodySprite = NodePath("../ManaGem")
+gemShimmerSprite = NodePath("../ManaGem/ShimmerSprite")
+usedColor = Color(0.14525197, 0.40647674, 0.601785, 1)
+activeColor = Color(4.7841144, 4.7841144, 0.4670901, 1)

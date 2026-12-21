@@ -32,12 +32,18 @@ public partial class CombatManager : Node2D
 	public void EndRound()
 	{
 		GlobalGameManager.Instance.currentTurnState = TurnState.NPCActionPhase;
+		//Start the logic for handling NPC actions here
 	}
 	public void NewRound()
 	{
-		startingNumMana += 1;
+		if(startingNumMana < GlobalGameManager.Instance.GetMaxMana())
+		{
+			startingNumMana += 1;
+		}
+		manaManager.RefreshGems();
 		GlobalGameManager.Instance.currentTurnState = TurnState.CardChoosing;
 		GlobalGameManager.Instance.SetNumMana(startingNumMana);
 		handManager.DrawMultipleCards(handManager.GetMaxCards());
 	}
+	
 }

@@ -54,23 +54,25 @@ public partial class TargetArea : Area2D
 		}
 		outlineValue = entityData.outlineValue;
 		EntityHealthStateManager health_manager= entityComponentParent.GetComponent<EntityHealthStateManager>() as EntityHealthStateManager;
+		
+		
 		if(health_manager != null)
 		{
 			health_manager.PopulateValues(entityData);
+		}
+		EntityCombatActionManager action_manager = entityComponentParent.GetComponent<EntityCombatActionManager>() as EntityCombatActionManager;
+		if(action_manager != null)
+		{
+			foreach(PackedScene i in entityData.combatActionScenes)
+			{
+				action_manager.AddChild(i.Instantiate());
+			}
 		}
 	}
 	public void PlayIdle(float from_position = 0.0f)
 	{
 		animationPlayer.PlaySection(entityData.animLibraryName + "/"+ "idle", from_position);
-		//GD.Print(GetIdleLength() - from_position + " is anim idle time");
-		// if(animationPlayer.)
-		// {
-			
-		// }
-		// animationPlayer.AnimationFinished += PlayIdle;
 		
-		//SceneTreeTimer timer = GetTree().CreateTimer(animationPlayer.CurrentAnimationLength - from_position);
-		//timer.Timeout += () => PlayIdle();
 		
 	}
 	public float GetIdleLength()
