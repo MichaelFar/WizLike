@@ -8,7 +8,7 @@ length = 0.001
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("PanelContainer/SubViewportContainer/SubViewport/GhostIdle:frame")
+tracks/0/path = NodePath("PanelContainer/GhostIdle:frame")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -25,7 +25,7 @@ loop_mode = 1
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("PanelContainer/SubViewportContainer/SubViewport/GhostIdle:frame")
+tracks/0/path = NodePath("PanelContainer/GhostIdle:frame")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -43,26 +43,58 @@ _data = {
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k5m4p"]
 bg_color = Color(0.36078432, 0.12941177, 0.43529412, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
 border_color = Color(0.5176471, 0.34509805, 0.8, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+anti_aliasing_size = 0.01
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d7hua"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.5176471, 0.34509805, 0.8, 1)
+corner_radius_bottom_right = 3
+expand_margin_left = 2.0
+expand_margin_top = 2.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lo8e3"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.101960786, 0.101960786, 0.101960786, 0)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6nfmq"]
+bg_color = Color(0.101960786, 0.101960786, 0.101960786, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1sbyk"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_detail = 5
 
 [node name="BaseCardScene" type="Control" unique_id=1004032580 node_paths=PackedStringArray("costLabel")]
-propagate_maximum_size = true
-clip_contents = true
 layout_mode = 3
 anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 60.0
-offset_transform_enabled = true
+offset_right = 120.0
+offset_bottom = 180.0
+offset_transform_visual_only = false
 script = ExtResource("1_dupr1")
-costLabel = NodePath("Cost Label")
+costLabel = NodePath("PanelContainer/VBoxContainer/HBoxContainer/PanelContainer/Cost Label")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1035762014]
 libraries/ = SubResource("AnimationLibrary_ltral")
@@ -71,42 +103,66 @@ libraries/ = SubResource("AnimationLibrary_ltral")
 texture_filter = 1
 clip_contents = true
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+offset_right = 120.0
+offset_bottom = 180.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_k5m4p")
 
-[node name="SubViewportContainer" type="SubViewportContainer" parent="PanelContainer" unique_id=110376009]
+[node name="GhostIdle" type="Sprite2D" parent="PanelContainer" unique_id=1388319032]
 texture_filter = 1
-layout_mode = 2
-stretch = true
-
-[node name="SubViewport" type="SubViewport" parent="PanelContainer/SubViewportContainer" unique_id=1831766037]
-transparent_bg = true
-handle_input_locally = false
-size = Vector2i(36, 56)
-size_2d_override_stretch = true
-render_target_update_mode = 4
-
-[node name="GhostIdle" type="Sprite2D" parent="PanelContainer/SubViewportContainer/SubViewport" unique_id=1388319032]
-texture_filter = 1
-position = Vector2(17, 17)
+position = Vector2(58.000004, 63)
+scale = Vector2(3, 3)
 texture = ExtResource("1_k5m4p")
 hframes = 6
 
-[node name="BoxContainer" type="BoxContainer" parent="." unique_id=1279230953]
-layout_mode = 0
-offset_right = 1.0
-offset_bottom = 23.0
-vertical = true
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=1470942567]
+layout_mode = 2
+theme_override_constants/separation = 0
 
-[node name="Cost Label" type="Label" parent="." unique_id=1656534116]
-layout_mode = 1
-offset_left = 3.0
-offset_top = -1.0
-offset_right = 13.0
-offset_bottom = 22.0
-size_flags_vertical = 0
+[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer" unique_id=1606880608]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.0
+
+[node name="PanelContainer" type="PanelContainer" parent="PanelContainer/VBoxContainer/HBoxContainer" unique_id=710698647]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_d7hua")
+
+[node name="Cost Label" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/PanelContainer" unique_id=1656534116]
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_font_sizes/font_size = 24
 text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PanelContainer2" type="PanelContainer" parent="PanelContainer/VBoxContainer/HBoxContainer" unique_id=201254452]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_lo8e3")
+
+[node name="PanelContainer3" type="PanelContainer" parent="PanelContainer/VBoxContainer/HBoxContainer" unique_id=421631339]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_lo8e3")
+
+[node name="Panel" type="Panel" parent="PanelContainer/VBoxContainer" unique_id=475117103]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_6nfmq")
+
+[node name="Panel3" type="Panel" parent="PanelContainer/VBoxContainer" unique_id=1759209277]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_6nfmq")
+
+[node name="Panel2" type="Panel" parent="PanelContainer/VBoxContainer" unique_id=328558594]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_1sbyk")
+
+[node name="DescriptionLabel" type="Label" parent="PanelContainer/VBoxContainer/Panel2" unique_id=1653460020]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
+text = "test"

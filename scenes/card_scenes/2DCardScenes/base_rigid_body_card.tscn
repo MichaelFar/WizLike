@@ -112,13 +112,13 @@ cardEffectHandler = NodePath("EffectHandler")
 [node name="CardSpriteFinalRender" type="Sprite2D" parent="." unique_id=1489553622]
 texture_filter = 1
 material = SubResource("ShaderMaterial_81t64")
-scale = Vector2(7, 7)
+scale = Vector2(2.333, 2.333)
 texture = SubResource("ViewportTexture_8t0iy")
 script = ExtResource("2_81t64")
 
 [node name="SubViewport" type="SubViewport" parent="CardSpriteFinalRender" unique_id=2021823075]
 transparent_bg = true
-size = Vector2i(40, 60)
+size = Vector2i(120, 180)
 
 [node name="BaseCardScene" parent="CardSpriteFinalRender/SubViewport" unique_id=1004032580 instance=ExtResource("2_fqxn3")]
 
