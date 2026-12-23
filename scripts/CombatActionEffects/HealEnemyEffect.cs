@@ -8,6 +8,7 @@ public partial class HealEnemyEffect : Node2D, ICombatEffect
 	
 	[Export]float healValue = 3.0f;
     [Export]float timeToExecute = 1.0f;
+    [Export]private string textDescription; 
 	public override void _Ready()
 	{
 	}
@@ -58,7 +59,7 @@ public partial class HealEnemyEffect : Node2D, ICombatEffect
 
     public string GetDescription()
     {
-        return "";
+       return String.Format(textDescription, (int)healValue);
     }
 
 }

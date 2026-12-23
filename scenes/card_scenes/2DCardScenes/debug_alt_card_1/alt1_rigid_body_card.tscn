@@ -90,7 +90,7 @@ viewport_path = NodePath("CardSpriteFinalRender/SubViewport")
 
 [sub_resource type="Resource" id="Resource_rl0fq"]
 script = ExtResource("4_jsv7y")
-castingCost = 10
+castingCost = 9
 metadata/_custom_type_script = "uid://c8epqqn26krk5"
 
 [node name="RigidBodyCard" type="RigidBody2D" unique_id=311006458 node_paths=PackedStringArray("cardEffectHandler")]

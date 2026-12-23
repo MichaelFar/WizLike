@@ -120,8 +120,9 @@ public partial class TargetArea : Area2D
 			{
 				if(currentCardEffect != null)
 				{
+					
 					currentCardEffect.ToggleTargetInCurrentList(this);
-					EmitSignal(SignalName.TargetSelected);
+					
 					if(currentCardEffect.TargetInList(this))
 					{
 						//GD.Print("Selecting target");
@@ -134,7 +135,7 @@ public partial class TargetArea : Area2D
 						isSelected = false;
 						SetHighlightColor(defaultColor);
 					}
-					
+					EmitSignal(SignalName.TargetSelected);
 				}
 			}
 		}

@@ -138,7 +138,7 @@ public partial class TargetChoiceManager : Node2D
 			foreach(TargetArea i in unselected_friendly_targets)
 			{
 				GD.Print(i + " is not selected");
-				i.SetCurrentCard(null, false);
+				//i.SetCurrentCard(null, false);
 				i.UnhighlightTarget();
 			}
 		}
@@ -156,7 +156,7 @@ public partial class TargetChoiceManager : Node2D
 			foreach(TargetArea i in unselected_enemy_targets)
 			{
 				GD.Print(i + " is not selected");
-				i.SetCurrentCard(null, false);
+				//i.SetCurrentCard(null, false);
 				i.UnhighlightTarget();
 			}
 		}

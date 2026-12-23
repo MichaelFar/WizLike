@@ -294,6 +294,8 @@ scale = Vector2(0.255, 0.255)
 theme_override_font_sizes/font_size = 48
 theme_override_styles/normal = SubResource("StyleBoxEmpty_d7hua")
 text = "test test test test test test test test test test test test"
+horizontal_alignment = 1
+vertical_alignment = 1
 autowrap_mode = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1997665392]
@@ -306,3 +308,4 @@ cardData = SubResource("Resource_fqxn3")
 cardControl = NodePath("../CardSpriteFinalRender/SubViewport/BaseCardScene")
 
 [node name="HealEnemyEffect" parent="EffectHandler" unique_id=1565718075 instance=ExtResource("7_2uvi7")]
+textDescription = "Heal enemy target for {0} health"

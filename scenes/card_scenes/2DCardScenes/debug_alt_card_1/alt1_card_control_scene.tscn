@@ -207,4 +207,6 @@ scale = Vector2(0.255, 0.255)
 theme_override_font_sizes/font_size = 48
 theme_override_styles/normal = SubResource("StyleBoxEmpty_d7hua")
 text = "test test test test test test test test test test test test"
+horizontal_alignment = 1
+vertical_alignment = 1
 autowrap_mode = 2

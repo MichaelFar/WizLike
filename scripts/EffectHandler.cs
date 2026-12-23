@@ -89,7 +89,7 @@ public partial class EffectHandler : Node2D, ICastable
 		{
 			enemyTargets.Remove(new_target);
 		}
-		else if(new_target.isEnemy)
+		else if(new_target.isEnemy && cardData.numPossibleEnemyTargets > enemyTargets.Count)
 		{
 			enemyTargets.Add(new_target);
 		}
@@ -98,7 +98,7 @@ public partial class EffectHandler : Node2D, ICastable
 		{
 			friendlyTargets.Remove(new_target);
 		}
-		else if(new_target.isFriendly)
+		else if(new_target.isFriendly && cardData.numPossibleFriendlyTargets > friendlyTargets.Count)
 		{
 			friendlyTargets.Add(new_target);
 		}
@@ -107,10 +107,12 @@ public partial class EffectHandler : Node2D, ICastable
 		if(AllMinimumTargetsSelected())
 		{
 			EmitSignal(SignalName.MinimumTargetsSelected);
+			GD.Print("All minimum targets selected");
 		}
 		else
 		{
 			EmitSignal(SignalName.MinimumTargetsNOTSelected);
+			GD.Print("All minimum not targets selected " + "enemy target count is " + enemyTargets.Count + ": friendly target cound is " + friendlyTargets.Count);
 		}
 		string current_targets = string.Join<TargetArea>(",", currentTargets);
 		GD.Print(current_targets);

@@ -6,7 +6,7 @@ using System.Linq;
 public partial class HandManager : Node2D
 {
 	// Called when the node enters the scene tree for the first time.
-	private int numCardsInHand = 0;
+	
 
 	[Export]int maxCards = 7;
 	[Export]private PackedScene[] deck;
@@ -51,7 +51,7 @@ public partial class HandManager : Node2D
 	}
 	public void DrawMultipleCards(int num_cards_to_draw)
 	{
-		if(num_cards_to_draw < 1)
+		if(num_cards_to_draw < 1 || cardInstances.Count == maxCards)
 		{
 			return;
 		}
@@ -165,6 +165,7 @@ public partial class HandManager : Node2D
 	}
 	public void HandleCardSpent(DraggableRigidBody card_to_handle)
 	{
+		GD.Print("Handling the spent card");
 		CardContainer potential_spent_card = null;
 		foreach(CardContainer i in displacedCardInstances)
 		{

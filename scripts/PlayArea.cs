@@ -34,7 +34,7 @@ public partial class PlayArea : Area2D
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
 	public override void _Process(double delta)
 	{
-		if(Input.IsActionJustReleased("LeftClick") && cardInArea && cardEligibleToPlay && GlobalGameManager.Instance.currentTurnState != TurnState.TargetChoosing)
+		if(Input.IsActionJustReleased("LeftClick") && cardInArea && cardEligibleToPlay && GlobalGameManager.Instance.currentTurnState == TurnState.CardChoosing)
 		{
 			PutCardInZone();
 			GlobalGameManager.Instance.currentTurnState = TurnState.TargetChoosing;
@@ -62,9 +62,11 @@ public partial class PlayArea : Area2D
 			currentCard.cardEffectHandler.MinimumTargetsNOTSelected += () => confirmButton.Hide();
 			if(currentCard.cardEffectHandler.cardData.endsTurn)
 			{
+				
 				CombatManager combat_manager = GetParent() as CombatManager;
 				if(combat_manager != null)
 				{
+					GD.Print("This card ends turn!");
 					CardDoneCasting += combat_manager.EndRound;
 				}
 			}
@@ -97,13 +99,18 @@ public partial class PlayArea : Area2D
 	}
 	private void HandleSpentCard()
 	{
+		GD.Print("Handling spent card");
 		EmitSignal(SignalName.CardSpent, currentCard);
 		ResetArea();
 		EmitSignal(SignalName.CardDoneCasting);
 	}
 	public void ResetArea()
 	{
-		GlobalGameManager.Instance.currentTurnState = TurnState.CardChoosing;
+		if(!currentCard.cardEffectHandler.cardData.endsTurn)
+		{
+			GlobalGameManager.Instance.currentTurnState = TurnState.CardChoosing;
+		}
+		
 		//currentCard.cardEffectHandler.RemoveAllTargetsFromList();
 		if(currentCard != null)
 		{
