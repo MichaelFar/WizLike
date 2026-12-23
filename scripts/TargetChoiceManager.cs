@@ -142,6 +142,15 @@ public partial class TargetChoiceManager : Node2D
 				i.UnhighlightTarget();
 			}
 		}
+		else
+		{
+			foreach(TargetArea i in unselected_friendly_targets)
+			{
+				//GD.Print(i + " is not selected");
+				//i.SetCurrentCard(null, false);
+				i.HighlightTarget();
+			}
+		}
 		
 		foreach(TargetArea i in enemyTargets)
 		{
@@ -158,6 +167,15 @@ public partial class TargetChoiceManager : Node2D
 				GD.Print(i + " is not selected");
 				//i.SetCurrentCard(null, false);
 				i.UnhighlightTarget();
+			}
+		}
+		else
+		{
+			foreach(TargetArea i in unselected_enemy_targets)
+			{
+				//GD.Print(i + " is not selected");
+				//i.SetCurrentCard(null, false);
+				i.HighlightTarget();
 			}
 		}
 		
