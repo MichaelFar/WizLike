@@ -101,15 +101,18 @@ public partial class PlayArea : Area2D
 	{
 		GD.Print("Handling spent card");
 		EmitSignal(SignalName.CardSpent, currentCard);
+		
 		ResetArea();
-		EmitSignal(SignalName.CardDoneCasting);
+		// if(!currentCard.cardEffectHandler.cardData.endsTurn)
+		// {
+		// 	GlobalGameManager.Instance.currentTurnState = TurnState.CardChoosing;
+		// }
+		
 	}
 	public void ResetArea()
 	{
-		if(!currentCard.cardEffectHandler.cardData.endsTurn)
-		{
-			GlobalGameManager.Instance.currentTurnState = TurnState.CardChoosing;
-		}
+		
+		GlobalGameManager.Instance.currentTurnState = TurnState.CardChoosing;
 		
 		//currentCard.cardEffectHandler.RemoveAllTargetsFromList();
 		if(currentCard != null)
@@ -121,6 +124,7 @@ public partial class PlayArea : Area2D
 				CombatManager combat_manager = GetParent() as CombatManager;
 				if(combat_manager != null)
 				{
+					EmitSignal(SignalName.CardDoneCasting);
 					CardDoneCasting -= combat_manager.EndRound;
 				}
 			}

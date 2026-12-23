@@ -83,6 +83,7 @@ public partial class TargetChoiceManager : Node2D
 	}
 	public void HighlightAvailableTargets(DraggableRigidBody source_card)
 	{
+		//GD.Print("Highlighting available targets");
 		if(source_card != null)
 		{
 			currentEffectHandler = source_card.cardEffectHandler;
@@ -142,7 +143,7 @@ public partial class TargetChoiceManager : Node2D
 				i.UnhighlightTarget();
 			}
 		}
-		else
+		else if(currentEffectHandler.friendlyTargets.Count != currentEffectHandler.cardData.numPossibleFriendlyTargets)
 		{
 			foreach(TargetArea i in unselected_friendly_targets)
 			{
@@ -160,7 +161,7 @@ public partial class TargetChoiceManager : Node2D
 			}
 			
 		}
-		if(unselected_enemy_targets.Count ==  enemyTargets.Count - currentEffectHandler.cardData.numPossibleEnemyTargets)
+		if(unselected_enemy_targets.Count ==  Mathf.Abs(enemyTargets.Count - currentEffectHandler.cardData.numPossibleEnemyTargets))
 		{
 			foreach(TargetArea i in unselected_enemy_targets)
 			{
@@ -169,11 +170,12 @@ public partial class TargetChoiceManager : Node2D
 				i.UnhighlightTarget();
 			}
 		}
-		else
+		else if(currentEffectHandler.enemyTargets.Count != currentEffectHandler.cardData.numPossibleEnemyTargets)
 		{
+			
 			foreach(TargetArea i in unselected_enemy_targets)
 			{
-				//GD.Print(i + " is not selected");
+				GD.Print("Highlighting unselected enemy target");
 				//i.SetCurrentCard(null, false);
 				i.HighlightTarget();
 			}

@@ -31,6 +31,7 @@ public partial class CombatManager : Node2D
 	}
 	public void EndRound()
 	{
+		GD.Print("Round ending");
 		GlobalGameManager.Instance.currentTurnState = TurnState.NPCActionPhase;
 		//Start the logic for handling NPC actions here
 	}

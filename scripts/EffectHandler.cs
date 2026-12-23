@@ -9,8 +9,8 @@ public partial class EffectHandler : Node2D, ICastable
 	[Export]public CardData cardData;
 	[Export]public BaseCardControlScene cardControl;
 	private List<TargetArea> currentTargets = new List<TargetArea>();
-	private List<TargetArea> enemyTargets = new List<TargetArea>();
-	private List<TargetArea> friendlyTargets = new List<TargetArea>();
+	public List<TargetArea> enemyTargets = new List<TargetArea>();
+	public List<TargetArea> friendlyTargets = new List<TargetArea>();
 	[Signal]
 	public delegate void MinimumTargetsSelectedEventHandler();
 	[Signal]
@@ -87,19 +87,23 @@ public partial class EffectHandler : Node2D, ICastable
 		
 		if(enemyTargets.Contains(new_target))
 		{
+			GD.Print("Removing enemy target to effect handler");
 			enemyTargets.Remove(new_target);
 		}
 		else if(new_target.isEnemy && cardData.numPossibleEnemyTargets > enemyTargets.Count)
 		{
+			GD.Print("Adding enemy target to effect handler");
 			enemyTargets.Add(new_target);
 		}
 
 		if(friendlyTargets.Contains(new_target))
 		{
+			GD.Print("Removing friendly target to effect handler");
 			friendlyTargets.Remove(new_target);
 		}
 		else if(new_target.isFriendly && cardData.numPossibleFriendlyTargets > friendlyTargets.Count)
 		{
+			GD.Print("Adding friendly target to effect handler");
 			friendlyTargets.Add(new_target);
 		}
 		GD.Print("minumum friendly targets: " + cardData.minimumFriendlyTargets + "\n and current friendly targets is: " + friendlyTargets.Count);

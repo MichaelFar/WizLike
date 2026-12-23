@@ -30,7 +30,7 @@ public partial class GlobalGameManager : Node
     public TurnState currentTurnState  // property
     {
         get { return _currentTurnState;}   // get method
-        set { _currentTurnState = value; EmitSignal(SignalName.GameStateChanged, (int)_currentTurnState);}  // set method
+        set { _currentTurnState = value; EmitSignal(SignalName.GameStateChanged, (int)_currentTurnState); GD.Print("Turn state is now " + value);}  // set method
     }
     private int _numMana = 1;
     private string name; // field
