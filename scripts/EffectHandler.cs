@@ -19,7 +19,7 @@ public partial class EffectHandler : Node2D, ICastable
 	public delegate void LastEffectTriggeredEventHandler();
 	public override void _Ready()
 	{
-		UpdateCostLabel();
+		UpdateCardControl();
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -32,11 +32,21 @@ public partial class EffectHandler : Node2D, ICastable
 		return GlobalGameManager.Instance.HasEnoughMana(cardData.castingCost);
 		
     }
-	public void UpdateCostLabel()
+	public void UpdateCardControl()
 	{
 		if(cardControl != null)
 		{
-			cardControl.costLabel.Text = cardData.castingCost.ToString();
+			cardControl.UpdateCardCost(cardData.castingCost);
+			string description = "";
+			foreach(Node i in GetChildren())
+			{
+				ICombatEffect combat_effect = i as ICombatEffect;
+				if(combat_effect != null)
+				{
+					description += combat_effect.GetDescription() + ". ";
+				}
+			}
+			cardControl.descriptionLabel.Text = description;
 		}
 		
 	}

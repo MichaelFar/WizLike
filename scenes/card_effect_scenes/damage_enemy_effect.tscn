@@ -4,3 +4,4 @@
 
 [node name="DamageEnemyEffect" type="Node2D" unique_id=641854793]
 script = ExtResource("1_rw0fk")
+textDescription = "Deal {0} damage to target"

@@ -8,6 +8,7 @@ public partial class DamageEnemyEffect : Node2D, ICombatEffect
 	
 	[Export]float damage = 3.0f;
     [Export]public float timeToExecute = 0.3f;
+    [Export]private string textDescription; 
 	public override void _Ready()
 	{
 	}
@@ -68,6 +69,11 @@ public partial class DamageEnemyEffect : Node2D, ICombatEffect
     public float GetEffectTime()
     {
         return timeToExecute;
+    }
+
+    public string GetDescription()
+    {
+        return String.Format(textDescription, (int)damage);
     }
 
 }

@@ -92,8 +92,6 @@ viewport_path = NodePath("CardSpriteFinalRender/SubViewport")
 [sub_resource type="Resource" id="Resource_fqxn3"]
 script = ExtResource("4_fqxn3")
 numPossibleEnemyTargets = 2
-numPossibleFriendlyTargets = 1
-minimumFriendlyTargets = 1
 minimumEnemyTargets = 1
 endsTurn = true
 metadata/_custom_type_script = "uid://c8epqqn26krk5"
@@ -112,13 +110,13 @@ cardEffectHandler = NodePath("EffectHandler")
 [node name="CardSpriteFinalRender" type="Sprite2D" parent="." unique_id=1489553622]
 texture_filter = 1
 material = SubResource("ShaderMaterial_81t64")
-scale = Vector2(2.333, 2.333)
+scale = Vector2(1.167, 1.167)
 texture = SubResource("ViewportTexture_8t0iy")
 script = ExtResource("2_81t64")
 
 [node name="SubViewport" type="SubViewport" parent="CardSpriteFinalRender" unique_id=2021823075]
 transparent_bg = true
-size = Vector2i(120, 180)
+size = Vector2i(240, 360)
 
 [node name="BaseCardScene" parent="CardSpriteFinalRender/SubViewport" unique_id=1004032580 instance=ExtResource("2_fqxn3")]
 
@@ -126,8 +124,9 @@ size = Vector2i(120, 180)
 position = Vector2(0.5000305, 1.0000153)
 shape = ExtResource("3_1dyip")
 
-[node name="EffectHandler" type="Node2D" parent="." unique_id=1508183096]
+[node name="EffectHandler" type="Node2D" parent="." unique_id=1508183096 node_paths=PackedStringArray("cardControl")]
 script = ExtResource("3_tr60c")
 cardData = SubResource("Resource_fqxn3")
+cardControl = NodePath("../CardSpriteFinalRender/SubViewport/BaseCardScene")
 
 [node name="DamageEnemyEffect" parent="EffectHandler" unique_id=641854793 instance=ExtResource("6_81t64")]

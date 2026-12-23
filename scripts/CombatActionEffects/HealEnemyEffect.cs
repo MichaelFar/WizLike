@@ -55,4 +55,10 @@ public partial class HealEnemyEffect : Node2D, ICombatEffect
     {
         return timeToExecute;
     }
+
+    public string GetDescription()
+    {
+        return "";
+    }
+
 }
