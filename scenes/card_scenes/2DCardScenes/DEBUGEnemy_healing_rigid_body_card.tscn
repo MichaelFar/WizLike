@@ -109,6 +109,98 @@ _data = {
 &"ghost_idle": SubResource("Animation_3h5ta")
 }
 
+[sub_resource type="Shader" id="Shader_8h7co"]
+code = "shader_type canvas_item;
+uniform float u_speed = 1.0; 
+
+uniform vec4 u_color_low : source_color = vec4(0.01, 0.41, 0.51, 1.0); 
+uniform vec4 u_color_mid_red : source_color = vec4(.50, 0.10, 0.30, 1.0); 
+uniform vec4 u_color_high : source_color = vec4(1.0, 1.0, 1.0, 1.0); 
+
+
+
+#define iTime (TIME * u_speed)
+#define iResolution 1.0/SCREEN_PIXEL_SIZE
+
+const mat2 mtx = mat2( vec2(0.80, -0.60), vec2(0.60, 0.80) );
+
+float rand(vec2 n) { 
+	return fract(sin(dot(n, vec2(12.9898, 4.1414))) * 43758.5453);
+}
+
+float noise(vec2 p){
+	vec2 ip = floor(p);
+	vec2 u = fract(p);
+	u = u * u * (3.0 - 2.0 * u);
+
+	float res = mix(
+		mix(rand(ip), rand(ip + vec2(1.0, 0.0)), u.x),
+		mix(rand(ip + vec2(0.0, 1.0)), rand(ip + vec2(1.0, 1.0)), u.x), u.y);
+		
+	return res * res;
+}
+
+float fbm( vec2 p )
+{
+	float f = 0.0;
+	
+	f += 0.500000 * noise( p + iTime ); p = mtx * p * 2.02;
+	f += 0.031250 * noise( p ); p = mtx * p * 2.01;
+	f += 0.250000 * noise( p ); p = mtx * p * 2.03;
+	f += 0.125000 * noise( p ); p = mtx * p * 2.01;
+	f += 0.062500 * noise( p ); p = mtx * p * 2.04;
+	f += 0.015625 * noise( p + sin(iTime) );
+
+	return f / 0.96875;
+}
+
+float pattern( in vec2 p )
+{
+	return fbm( p + fbm( p + fbm( p ) ) );
+}
+
+vec4 colormap(float x) {
+	
+	if (x < 0.24) { 
+		return mix(u_color_low, u_color_mid_red, x / 0.24);
+	} 
+	else { 
+		return mix(u_color_mid_red, u_color_high, (x - 0.24) / 0.76);
+	}
+}
+
+void fragment()
+{
+	vec2 screen_size = 1.0 / SCREEN_PIXEL_SIZE;
+	vec2 uv = FRAGCOORD.xy / screen_size.x; 
+   	float shade = pattern(uv);
+	
+	COLOR = colormap(shade);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tdq1n"]
+resource_local_to_scene = true
+shader = SubResource("Shader_8h7co")
+shader_parameter/u_speed = 0.06
+shader_parameter/u_color_low = Color(0.3882353, 0.6156863, 0.23921569, 1)
+shader_parameter/u_color_mid_red = Color(0.42352942, 0.2509804, 0.31764707, 1)
+shader_parameter/u_color_high = Color(1.1831776, 1.2340528, 0.56419474, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d30se"]
+resource_local_to_scene = true
+bg_color = Color(0.36078432, 0.12941177, 0.43529412, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.5176471, 0.34509805, 0.8, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+anti_aliasing_size = 0.01
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_dhdb4"]
 shader = ExtResource("9_h1pih")
 shader_parameter/Line_Smoothness = 0.10000000149012
@@ -200,6 +292,13 @@ layout_mode = 1
 offset_right = 120.0
 offset_bottom = 180.0
 theme_override_styles/panel = ExtResource("5_d30se")
+
+[node name="PanelContainer" type="PanelContainer" parent="CardSpriteFinalRender/SubViewport/BaseCardScene/PanelContainer" unique_id=1966784590]
+texture_filter = 1
+material = SubResource("ShaderMaterial_tdq1n")
+clip_contents = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_d30se")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="CardSpriteFinalRender/SubViewport/BaseCardScene/PanelContainer" unique_id=1470942567]
 layout_mode = 2

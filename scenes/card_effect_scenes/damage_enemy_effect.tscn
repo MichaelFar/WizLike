@@ -1,7 +1,79 @@
 [gd_scene format=3 uid="uid://42i7ymn0w5mj"]
 
 [ext_resource type="Script" uid="uid://b3bf5o3n1ekhp" path="res://scripts/CombatActionEffects/DamageEnemyEffect.cs" id="1_rw0fk"]
+[ext_resource type="Script" uid="uid://dy6gpubggyiox" path="res://scripts/VfxSpellManager.cs" id="2_ksa2h"]
+[ext_resource type="Texture2D" uid="uid://c4djfo7babnfx" path="res://sprites/Effect_BigHit_1_557x553.png" id="3_b75kc"]
 
-[node name="DamageEnemyEffect" type="Node2D" unique_id=641854793]
+[sub_resource type="Animation" id="Animation_ksa2h"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("EffectBigHit1557x553:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_b75kc"]
+_data = {
+&"RESET": SubResource("Animation_ksa2h")
+}
+
+[sub_resource type="Animation" id="Animation_734ol"]
+length = 0.46666667
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("EffectBigHit1557x553:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.033333287, 0.06666663, 0.099999964, 0.13333333, 0.16666663, 0.19999999, 0.23333335, 0.2666667, 0.3, 0.3333333, 0.36666667),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+}
+tracks/1/type = "method"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.46666667),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"EmitAnimationFinished"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_4ptvc"]
+_data = {
+&"hit": SubResource("Animation_734ol")
+}
+
+[node name="DamageEnemyEffect" type="Node2D" unique_id=641854793 node_paths=PackedStringArray("vfxSpellManager")]
 script = ExtResource("1_rw0fk")
 textDescription = "Deal {0} damage to target"
+vfxSpellManager = NodePath("VfxSpellManager")
+
+[node name="VfxSpellManager" type="Node2D" parent="." unique_id=1743908705 node_paths=PackedStringArray("animationPlayer")]
+script = ExtResource("2_ksa2h")
+animationPlayer = NodePath("AnimationPlayer")
+libraryName = "BasicHit"
+isEnemy = true
+
+[node name="EffectBigHit1557x553" type="Sprite2D" parent="VfxSpellManager" unique_id=1679424921]
+texture = ExtResource("3_b75kc")
+hframes = 6
+vframes = 5
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="VfxSpellManager" unique_id=773647524]
+libraries/ = SubResource("AnimationLibrary_b75kc")
+libraries/BasicHit = SubResource("AnimationLibrary_4ptvc")

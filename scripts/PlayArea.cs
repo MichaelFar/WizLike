@@ -124,7 +124,11 @@ public partial class PlayArea : Area2D
 				CombatManager combat_manager = GetParent() as CombatManager;
 				if(combat_manager != null)
 				{
-					EmitSignal(SignalName.CardDoneCasting);
+					if(currentCard.cardEffectHandler.hasBeenCast)
+					{
+						EmitSignal(SignalName.CardDoneCasting);
+					}
+					
 					CardDoneCasting -= combat_manager.EndRound;
 				}
 			}

@@ -17,6 +17,7 @@ public partial class EffectHandler : Node2D, ICastable
 	public delegate void MinimumTargetsNOTSelectedEventHandler();
 	[Signal]
 	public delegate void LastEffectTriggeredEventHandler();
+	public bool hasBeenCast = false;
 	public override void _Ready()
 	{
 		UpdateCardControl();
@@ -56,6 +57,7 @@ public partial class EffectHandler : Node2D, ICastable
 
         ActivateEffect(0);
 		GlobalGameManager.Instance.SpendMana(cardData.castingCost);
+		hasBeenCast = true;
 
     }
 	public void ActivateEffect(int effect_index)

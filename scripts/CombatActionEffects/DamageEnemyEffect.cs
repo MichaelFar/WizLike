@@ -9,6 +9,8 @@ public partial class DamageEnemyEffect : Node2D, ICombatEffect
 	[Export]float damage = 3.0f;
     [Export]public float timeToExecute = 0.3f;
     [Export]private string textDescription; 
+    [Export]private VfxSpellManager vfxSpellManager;
+    private Action _execute_effect;
 	public override void _Ready()
 	{
 	}
@@ -32,17 +34,19 @@ public partial class DamageEnemyEffect : Node2D, ICombatEffect
     public void HandleEnemyTargets()
     {
 
-        ExecuteEffect(0, enemyTargets);
+        ExecuteEffectPerTarget(0, enemyTargets);
 		
 
     }
-	public void ExecuteEffect(int effect_index, TargetArea[] targets)
+	public void ExecuteEffectPerTarget(int target_index, TargetArea[] targets)
 	{
-		if(targets.Length == effect_index)
+        vfxSpellManager._AnimationFinished -= _execute_effect;
+        
+		if(targets.Length == target_index)
 		{
 			return;
 		}
-		EntityHealthStateManager health_manager = targets[effect_index].entityComponentParent.GetComponent<EntityHealthStateManager>() as EntityHealthStateManager;
+		EntityHealthStateManager health_manager = targets[target_index].entityComponentParent.GetComponent<EntityHealthStateManager>() as EntityHealthStateManager;
         if(health_manager != null)
         {
             
@@ -51,9 +55,13 @@ public partial class DamageEnemyEffect : Node2D, ICombatEffect
                 health_manager.TakeDamage(damage);
             }
         }
-		SceneTreeTimer timer = GetTree().CreateTimer(timeToExecute);
-		timer.Timeout += () => ExecuteEffect(effect_index + 1, targets);
-		//return new EffectAndIndex(effect_index, combat_effect);
+        _execute_effect = () => {ExecuteEffectPerTarget(target_index + 1, targets);};
+        
+        vfxSpellManager.PlayHit(targets[target_index].GlobalPosition);
+        timeToExecute = vfxSpellManager.animTime * targets.Length;
+        
+        vfxSpellManager._AnimationFinished +=  _execute_effect;
+		
 	}
 
     public void HandleFriendlyTargets()
@@ -74,6 +82,10 @@ public partial class DamageEnemyEffect : Node2D, ICombatEffect
     public string GetDescription()
     {
         return String.Format(textDescription, (int)damage);
+    }
+    public void DealDamage()
+    {
+        
     }
 
 }

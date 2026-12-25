@@ -91,7 +91,8 @@ viewport_path = NodePath("CardSpriteFinalRender/SubViewport")
 
 [sub_resource type="Resource" id="Resource_fqxn3"]
 script = ExtResource("4_fqxn3")
-minimumEnemyTargets = 1
+numPossibleEnemyTargets = 2
+minimumEnemyTargets = 2
 endsTurn = true
 metadata/_custom_type_script = "uid://c8epqqn26krk5"
 
@@ -129,3 +130,4 @@ cardData = SubResource("Resource_fqxn3")
 cardControl = NodePath("../CardSpriteFinalRender/SubViewport/BaseCardScene")
 
 [node name="DamageEnemyEffect" parent="EffectHandler" unique_id=641854793 instance=ExtResource("6_81t64")]
+timeToExecute = 2.0

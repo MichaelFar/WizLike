@@ -6,6 +6,97 @@
 [ext_resource type="Texture2D" uid="uid://c6uh360bvj5iu" path="res://sprites/#1 - Transparent Icons.png" id="4_8h7co"]
 [ext_resource type="Shader" uid="uid://bs7x4dp3usb7j" path="res://shaders/ShineShader.gdshader" id="5_28e1t"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pyhf1"]
+resource_local_to_scene = true
+bg_color = Color(0.36078432, 0.12941177, 0.43529412, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.5176471, 0.34509805, 0.8, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+anti_aliasing_size = 0.01
+
+[sub_resource type="Shader" id="Shader_8h7co"]
+code = "shader_type canvas_item;
+uniform float u_speed = 1.0; 
+
+uniform vec4 u_color_low : source_color = vec4(0.01, 0.41, 0.51, 1.0); 
+uniform vec4 u_color_mid_red : source_color = vec4(.50, 0.10, 0.30, 1.0); 
+uniform vec4 u_color_high : source_color = vec4(1.0, 1.0, 1.0, 1.0); 
+
+
+
+#define iTime (TIME * u_speed)
+#define iResolution 1.0/SCREEN_PIXEL_SIZE
+
+const mat2 mtx = mat2( vec2(0.80, -0.60), vec2(0.60, 0.80) );
+
+float rand(vec2 n) { 
+	return fract(sin(dot(n, vec2(12.9898, 4.1414))) * 43758.5453);
+}
+
+float noise(vec2 p){
+	vec2 ip = floor(p);
+	vec2 u = fract(p);
+	u = u * u * (3.0 - 2.0 * u);
+
+	float res = mix(
+		mix(rand(ip), rand(ip + vec2(1.0, 0.0)), u.x),
+		mix(rand(ip + vec2(0.0, 1.0)), rand(ip + vec2(1.0, 1.0)), u.x), u.y);
+		
+	return res * res;
+}
+
+float fbm( vec2 p )
+{
+	float f = 0.0;
+	
+	f += 0.500000 * noise( p + iTime ); p = mtx * p * 2.02;
+	f += 0.031250 * noise( p ); p = mtx * p * 2.01;
+	f += 0.250000 * noise( p ); p = mtx * p * 2.03;
+	f += 0.125000 * noise( p ); p = mtx * p * 2.01;
+	f += 0.062500 * noise( p ); p = mtx * p * 2.04;
+	f += 0.015625 * noise( p + sin(iTime) );
+
+	return f / 0.96875;
+}
+
+float pattern( in vec2 p )
+{
+	return fbm( p + fbm( p + fbm( p ) ) );
+}
+
+vec4 colormap(float x) {
+	
+	if (x < 0.24) { 
+		return mix(u_color_low, u_color_mid_red, x / 0.24);
+	} 
+	else { 
+		return mix(u_color_mid_red, u_color_high, (x - 0.24) / 0.76);
+	}
+}
+
+void fragment()
+{
+	vec2 screen_size = 1.0 / SCREEN_PIXEL_SIZE;
+	vec2 uv = FRAGCOORD.xy / screen_size.x; 
+   	float shade = pattern(uv);
+	
+	COLOR = colormap(shade);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xboib"]
+shader = SubResource("Shader_8h7co")
+shader_parameter/u_speed = 0.06
+shader_parameter/u_color_low = Color(2.2963562, 1.597133, 0.63570124, 1)
+shader_parameter/u_color_mid_red = Color(0.42352942, 0.2509804, 0.31764707, 1)
+shader_parameter/u_color_high = Color(0.6750741, 0.37044382, 0.11844223, 1)
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e8ecd"]
 resource_local_to_scene = true
 bg_color = Color(0.36078432, 0.12941177, 0.43529412, 1)
@@ -98,45 +189,51 @@ offset_bottom = 180.0
 scale = Vector2(2, 2)
 offset_transform_visual_only = false
 script = ExtResource("1_llch7")
-cardNameLabel = NodePath("PanelContainer/VBoxContainer/TitlePanel/CardNameLabel")
-descriptionLabel = NodePath("PanelContainer/VBoxContainer/DescriptionPanel/DescriptionLabel")
-cardCostPath = NodePath("PanelContainer/VBoxContainer/TitlePanel/CardCostPath")
-largeCardPanel = NodePath("PanelContainer")
-titlePanel = NodePath("PanelContainer/VBoxContainer/TitlePanel")
-descriptionPanel = NodePath("PanelContainer/VBoxContainer/DescriptionPanel")
+cardNameLabel = NodePath("PanelContainer2/VBoxContainer/TitlePanel/CardNameLabel")
+descriptionLabel = NodePath("PanelContainer2/VBoxContainer/DescriptionPanel/DescriptionLabel")
+cardCostPath = NodePath("PanelContainer2/VBoxContainer/TitlePanel/CardCostPath")
+largeCardPanel = NodePath("PanelContainer2")
+titlePanel = NodePath("PanelContainer2/VBoxContainer/TitlePanel")
+descriptionPanel = NodePath("PanelContainer2/VBoxContainer/DescriptionPanel")
 BGColor = Color(0.36078432, 0.12941177, 0.43529412, 1)
 textBoxColor = Color(0.626264, 0.08419999, 0.2536535, 1)
 borderColor = Color(0.6750741, 0.37044382, 0.11844223, 1)
 
-[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1170349956]
-texture_filter = 1
-clip_contents = true
-layout_mode = 1
+[node name="PanelContainer2" type="PanelContainer" parent="." unique_id=1575848154]
+layout_mode = 0
 offset_right = 120.0
 offset_bottom = 180.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_pyhf1")
+
+[node name="PanelContainer" type="PanelContainer" parent="PanelContainer2" unique_id=1170349956]
+texture_filter = 1
+material = SubResource("ShaderMaterial_xboib")
+clip_contents = true
+layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_e8ecd")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=1470942567]
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer2" unique_id=1470942567]
 layout_mode = 2
 theme_override_constants/separation = 58
 
-[node name="FireSkullNoFire" type="Sprite2D" parent="PanelContainer/VBoxContainer" unique_id=360283973]
-position = Vector2(52.999996, 36.500004)
+[node name="FireSkullNoFire" type="Sprite2D" parent="PanelContainer2/VBoxContainer" unique_id=360283973]
+texture_filter = 1
+position = Vector2(52.5, 54)
 scale = Vector2(2.2, 2.2)
 texture = ExtResource("2_a6yp0")
 hframes = 4
 
-[node name="TitlePanel" type="Panel" parent="PanelContainer/VBoxContainer" unique_id=902003491]
+[node name="TitlePanel" type="Panel" parent="PanelContainer2/VBoxContainer" unique_id=902003491]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_jol3f")
 
-[node name="CardCostPathFollow" type="PathFollow2D" parent="PanelContainer/VBoxContainer/TitlePanel" unique_id=1165428905]
+[node name="CardCostPathFollow" type="PathFollow2D" parent="PanelContainer2/VBoxContainer/TitlePanel" unique_id=1165428905]
 visible = false
 position = Vector2(99.955, 9)
 rotation = -3.1415925
 
-[node name="ManaGem" type="Sprite2D" parent="PanelContainer/VBoxContainer/TitlePanel/CardCostPathFollow" unique_id=1183453272]
+[node name="ManaGem" type="Sprite2D" parent="PanelContainer2/VBoxContainer/TitlePanel/CardCostPathFollow" unique_id=1183453272]
 self_modulate = Color(9.114393, 9.114393, 0.9342821, 1)
 clip_children = 2
 texture_filter = 1
@@ -146,19 +243,19 @@ hframes = 16
 vframes = 27
 frame = 207
 
-[node name="ShimmerSprite" type="Sprite2D" parent="PanelContainer/VBoxContainer/TitlePanel/CardCostPathFollow/ManaGem" unique_id=1443941043]
+[node name="ShimmerSprite" type="Sprite2D" parent="PanelContainer2/VBoxContainer/TitlePanel/CardCostPathFollow/ManaGem" unique_id=1443941043]
 material = SubResource("ShaderMaterial_dhdb4")
 position = Vector2(-0.25, -1)
 scale = Vector2(0.28906253, 0.40624994)
 texture = SubResource("GradientTexture2D_qelsa")
 
-[node name="CardCostPath" type="Path2D" parent="PanelContainer/VBoxContainer/TitlePanel" unique_id=836843287 node_paths=PackedStringArray("manaGem")]
+[node name="CardCostPath" type="Path2D" parent="PanelContainer2/VBoxContainer/TitlePanel" unique_id=836843287 node_paths=PackedStringArray("manaGem")]
 position = Vector2(34, 0)
 curve = SubResource("Curve2D_d7hua")
 script = ExtResource("3_pyhf1")
 manaGem = NodePath("../CardCostPathFollow")
 
-[node name="CardNameLabel" type="Label" parent="PanelContainer/VBoxContainer/TitlePanel" unique_id=1656534116]
+[node name="CardNameLabel" type="Label" parent="PanelContainer2/VBoxContainer/TitlePanel" unique_id=1656534116]
 layout_mode = 0
 offset_left = 3.0
 offset_top = -3.0
@@ -172,29 +269,29 @@ theme_override_font_sizes/font_size = 32
 text = "test"
 vertical_alignment = 1
 
-[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer" unique_id=1606880608]
+[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer2/VBoxContainer" unique_id=1606880608]
 layout_mode = 2
 size_flags_vertical = 3
 size_flags_stretch_ratio = 0.0
 
-[node name="Panel" type="Panel" parent="PanelContainer/VBoxContainer" unique_id=475117103]
+[node name="Panel" type="Panel" parent="PanelContainer2/VBoxContainer" unique_id=475117103]
 visible = false
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_6nfmq")
 
-[node name="Panel3" type="Panel" parent="PanelContainer/VBoxContainer" unique_id=1759209277]
+[node name="Panel3" type="Panel" parent="PanelContainer2/VBoxContainer" unique_id=1759209277]
 visible = false
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_6nfmq")
 
-[node name="DescriptionPanel" type="Panel" parent="PanelContainer/VBoxContainer" unique_id=328558594]
+[node name="DescriptionPanel" type="Panel" parent="PanelContainer2/VBoxContainer" unique_id=328558594]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_ux46o")
 
-[node name="DescriptionLabel" type="Label" parent="PanelContainer/VBoxContainer/DescriptionPanel" unique_id=1653460020]
+[node name="DescriptionLabel" type="Label" parent="PanelContainer2/VBoxContainer/DescriptionPanel" unique_id=1653460020]
 layout_mode = 1
 anchors_preset = -1
 anchor_top = -1.0
